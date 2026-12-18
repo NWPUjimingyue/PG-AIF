@@ -1,8 +1,10 @@
 """Figs. 3 to 8 of the manuscript, drawn from results/ (written by scripts/02 to 04).
 
-Style: boxed axes with inward ticks, no grid, saturated colours in the default order of standard engineering plotting
-software (green left out), black edges on filled marks and framed legends. Every colour is repeated by a marker, hatch
-or line style, so each figure stays readable in greyscale.
+Style: boxed axes with inward ticks, no grid, saturated colours without green, black edges on filled marks and framed
+legends. Each operating condition keeps one colour, marker and line style in every figure, and the single conditions
+share the colour of the evidence block that carries them (wind and dynamics, obstacle and safety, sensor and
+consistency, actuator and actuation). PG-AIF is blue and the CUSUM comparator grey. Every colour is repeated by a
+marker, hatch or line style, so each figure stays readable in greyscale.
 """
 import json
 import math
@@ -17,14 +19,17 @@ sys.path.insert(0, HERE)
 from style import plt, W2, WC, frame_legend, sublabel, save  # noqa: E402  (sets the rcParams)
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.legend_handler import HandlerTuple  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb  # noqa: E402
 from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 # ------------------------------------------------------------------ palette
-BLUE = "#0072BD"; ORANGE = "#D95319"; GOLD = "#B8860B"; PURPLE = "#7E2F8E"; RED = "#A2142F"; CYAN = "#1F8FD0"
-BLACK = "#000000"; GRAY = "#6B6B6B"
-SEQ = LinearSegmentedColormap.from_list("seq", ["#FFFFFF", "#8DB8E0", "#2C6FB4", "#123E73", "#08203F"])
-DIV = plt.get_cmap("RdBu_r")
+BLUE = "#0072BD"; ORANGE = "#D95319"; GOLD = "#B8860B"; PURPLE = "#7E2F8E"; RED = "#A2142F"; BROWN = "#8C564B"
+NAVY = "#123E73"; SKY = "#5B9BD5"; BLACK = "#000000"; GRAY = "#6B6B6B"
+SEQ = LinearSegmentedColormap.from_list("seq", ["#FFFFFF", "#8DB8E0", "#2C6FB4", NAVY, "#08203F"])
+# diverging map that reuses the blue ramp of SEQ below zero and the warm colours of the palette above zero
+DIV = LinearSegmentedColormap.from_list("div", ["#08203F", NAVY, "#2C6FB4", "#8DB8E0", "#FFFFFF",
+                                                "#F2B08F", ORANGE, RED, "#5C0A1C"])
 
 
 def lum(c):
@@ -54,8 +59,13 @@ BLOCK = {"D": (BLUE, "-", "Dynamics (D)"), "S": (ORANGE, "--", "Safety (S)"), "C
 MODELS7 = ["PG-AIF", "PG-AIF instantaneous", "Logistic reg.", "RBF-SVM", "Random forest", "XGBoost", "TinyTCN"]
 SHORT = {"PG-AIF instantaneous": "PG-AIF instant."}
 CLS = ["Wind", "Obstacle", "Sensor", "GNSS drift", "Actuator", "Payload", "W+S", "O+A"]
-CSTY = {"Wind": (BLUE, "o"), "Obstacle": (ORANGE, "s"), "Sensor": (GOLD, "^"), "GNSS drift": (PURPLE, "v"),
-        "Actuator": (RED, "D"), "Payload": (CYAN, "P"), "W+S": (BLACK, "X"), "O+A": (GRAY, "*")}
+# one colour, marker and line style per operating condition, used in every figure
+CLASS = {"Wind": (BLUE, "o", "-"), "Obstacle": (ORANGE, "s", "--"), "Sensor": (GOLD, "^", "-."),
+         "GNSS drift": (RED, "v", (0, (3, 1.2, 1, 1.2, 1, 1.2))), "Actuator": (PURPLE, "D", ":"),
+         "Payload": (BROWN, "P", (0, (5, 1.5, 1, 1.5))), "W+S": (BLACK, "X", "-"), "O+A": (GRAY, "*", "-")}
+CSTY = {k: v[:2] for k, v in CLASS.items()}
+CURVES = ["Wind", "Obstacle", "GNSS drift", "Actuator", "Payload"]
+LONG = {"Actuator": "Actuator degradation", "Obstacle": "Obstacle proximity", "Payload": "Payload shift"}
 S = ["Nominal", "Wind", "Obstacle", "Sensor", "GNSS drift", "Actuator", "Payload", "W+S", "O+A"]
 PROT = ["iid", "mission", "magnitude"]; PLAB = ["IID", "Held-out mission", "Held-out magnitude"]
 DT = 0.05
@@ -160,11 +170,9 @@ def fig_online():
     ax_a, ax_b = [fig.add_axes([x / W2, ya / H, PW / W2, PH / H]) for x in (L, L + PW + GAP)]
     ax_c, ax_d = [fig.add_axes([x / W2, yc / H, PW / W2, PH / H]) for x in (L, L + PW + GAP)]
     oc = mr["iid"]["models"]["PG-AIF"]["onset_curves"]; tt = (np.arange(100) - 20) * DT
-    sty = {"Wind": (BLUE, "o", "-"), "Obstacle": (ORANGE, "s", "--"), "GNSS drift": (PURPLE, "^", "-."),
-           "Actuator": (RED, "d", ":"), "Payload": (CYAN, "P", (0, (5, 1.5, 1, 1.5)))}
-    names = {"Actuator": "Actuator degradation", "Obstacle": "Obstacle proximity", "Payload": "Payload shift"}
+    sty = {k: CLASS[k] for k in CURVES}; names = LONG
     for k, (c, mk, ls) in sty.items():
-        ax_a.plot(tt, np.array(oc[k]), color=c, ls=ls, marker=mk, markevery=(4, 9), ms=3.4, mfc="w", mec=c, mew=0.9, lw=1.2,
+        ax_a.plot(tt, np.array(oc[k]), color=c, ls=ls, marker=mk, markevery=(4, 9), ms=3.0, mfc="w", mec=c, mew=0.9, lw=1.2,
                   label=names.get(k, k))
     ax_a.axhline(0.98, color="k", lw=0.8, ls=(0, (4, 2))); ax_a.text(3.80, 0.955, r"$\gamma$", ha="right", va="top", fontsize=7.5)
     ax_a.axvline(0, color="k", lw=0.8, ls=(0, (1.5, 1.5)))
@@ -179,7 +187,7 @@ def fig_online():
         d = mr["iid"]["models"]["PG-AIF"]["detection_per_class"][c_]
         P.append(100 * d["precision"]); R.append(100 * d["recall"]); F.append(100 * d["f1"]); Dl.append(d["delay"]); labs.append(c_)
     ypos = np.r_[np.arange(3), np.arange(8) + 3.6]; bh = 0.27
-    PRF = [(BLUE, "", None), (ORANGE, "////", None), (GOLD, "", None)]
+    PRF = [(NAVY, "", None), (BLUE, "////", None), (SKY, "", None)]
     for vals, off, (c, h, _) in zip((P, R, F), (-bh, 0, bh), PRF):
         ax_b.barh(ypos + off, vals, bh, color=c, edgecolor="k", hatch=h, lw=0.4, zorder=2)
     ax_b.axhline(3.0, color="k", lw=0.6, ls=(0, (4, 2)))
@@ -204,7 +212,7 @@ def fig_online():
                              loc="upper right", fontsize=6.6, handlelength=1.4))
     # (d) PG-AIF against the CUSUM detector
     mets = [("precision", "Precision"), ("recall", "Recall"), ("f1", "F1")]
-    for k, (nm, c, h, fill) in enumerate((("PG-AIF", BLUE, "", None), ("CUSUM", ORANGE, "\\\\\\\\", "w"))):
+    for k, (nm, c, h, fill) in enumerate((("PG-AIF", BLUE, "", None), ("CUSUM", GRAY, "\\\\\\\\", "w"))):
         d = xr["online_iid"][nm]["detection"]
         for j, (key, _) in enumerate(mets):
             x = j + (k - 0.5) * bw; v = 100 * d[key]
@@ -213,7 +221,7 @@ def fig_online():
     ax_d.set_xticks(range(3)); ax_d.set_xticklabels([m[1] for m in mets]); ax_d.set_xlim(-0.6, 2.6)
     ax_d.set_ylim(0, 128); ax_d.set_yticks([0, 20, 40, 60, 80, 100]); ax_d.set_ylabel("Frame metric (%)")
     ax_d.tick_params(axis="x", top=False, length=0)
-    frame_legend(ax_d.legend([bar_patch(BLUE, ""), bar_patch(ORANGE, "\\\\\\\\", "w")], ["PG-AIF", "CUSUM"], loc="upper center",
+    frame_legend(ax_d.legend([bar_patch(BLUE, ""), bar_patch(GRAY, "\\\\\\\\", "w")], ["PG-AIF", "CUSUM"], loc="upper center",
                              ncol=2, fontsize=6.6, handlelength=1.4))
     sublabel(fig, [ax_a, ax_b], ya - 0.62, ["(a) Mean detection score aligned on the onset", "(b) Alarm metrics per protocol and class"])
     sublabel(fig, [ax_c, ax_d], 0.02, ["(c) Effect of the temporal prior", "(d) Comparison with CUSUM, IID split"])
@@ -228,12 +236,10 @@ def fig_free_energy():
     L, PW = 0.70, 2.68
     ax_a = fig.add_axes([L / WC, (H - top - PH) / H, PW / WC, PH / H]); ax_b = fig.add_axes([L / WC, bot / H, PW / WC, PH / H])
     tt = (np.arange(100) - 20) * DT; cc = th["acc_comp_curves"]
-    sty = {"Wind": (BLUE, "o", "-"), "Obstacle": (ORANGE, "s", "--"), "GNSS drift": (PURPLE, "^", "-."),
-           "Actuator": (RED, "d", ":"), "Payload": (CYAN, "P", (0, (5, 1.5, 1, 1.5)))}
-    names = {"Actuator": "Actuator degradation", "Obstacle": "Obstacle proximity", "Payload": "Payload shift"}
+    sty = {k: CLASS[k] for k in CURVES}; names = LONG
     for k, (c, mk, ls) in sty.items():
         comp, acc = (np.asarray(v) for v in cc[k])
-        kw = dict(color=c, ls=ls, marker=mk, markevery=(4, 9), ms=3.2, mfc="w", mec=c, mew=0.9, lw=1.15)
+        kw = dict(color=c, ls=ls, marker=mk, markevery=(4, 9), ms=2.9, mfc="w", mec=c, mew=0.9, lw=1.15)
         ax_a.plot(tt, acc, label=names.get(k, k), **kw)
         ax_b.plot(tt, comp, **kw)
     for ax in (ax_a, ax_b):
@@ -261,7 +267,7 @@ def fig_episodes():
         e = th["episodes"][key]; x0 = L + col * (PW + GAPc)
         at = fig.add_axes([x0 / W2, y_top / H, PW / W2, PH / H]); ab = fig.add_axes([x0 / W2, BOT / H, PW / W2, PH / H])
         at.plot(tk[s0:], e["pd"][s0:], color=BLACK, lw=1.2, ls="-", zorder=3)
-        at.plot(tk[s0:], e["qtrue"][s0:], color=RED, lw=1.3, ls=(0, (3.2, 1.4)), zorder=4)
+        at.plot(tk[s0:], e["qtrue"][s0:], color=CLASS[key][0], lw=1.3, ls=(0, (3.2, 1.4)), zorder=4)
         for b in "DSCA":
             c, ls, _ = BLOCK[b]
             ab.plot(tk[s0:], e["block"][s0:, "DSCA".index(b)], color=c, ls=ls, lw=0.95, zorder=3)
@@ -277,11 +283,12 @@ def fig_episodes():
         tops.append((at, f"({'abc'[col]}) {title}, $\\alpha={e['alpha']:.2f}$")); bots.append((ab, f"({'def'[col]}) Block evidence, {title.lower()}"))
     sublabel(fig, [a for a, _ in tops], y_top - 0.50, [t for _, t in tops], fontsize=7.8)
     sublabel(fig, [a for a, _ in bots], 0.03, [t.replace("gnss", "GNSS") for _, t in bots], fontsize=7.8)
-    h1 = [Line2D([], [], color=BLACK, lw=1.2), Line2D([], [], color=RED, lw=1.3, ls=(0, (3.2, 1.4))), Line2D([], [], color=GRAY, lw=0.8, ls=(0, (4, 2)))]
+    qh = tuple(Line2D([], [], color=CLASS[k][0], lw=1.3, ls=(0, (3.2, 1.4))) for k, _ in EPI)
+    h1 = [Line2D([], [], color=BLACK, lw=1.2), qh, Line2D([], [], color=GRAY, lw=0.8, ls=(0, (4, 2)))]
     h2 = [Line2D([], [], color=BLOCK[b][0], ls=BLOCK[b][1], lw=1.0) for b in "DSCA"]
     labs = [r"Detection score $P_k^{\rm d}$", r"True-class posterior $q_k(c)$", "Intervention on/off"] + [BLOCK[b][2] for b in "DSCA"]
     frame_legend(fig.legend(h1 + h2, labs, loc="upper center", bbox_to_anchor=(0.5, 1.0 - 0.01 / H), ncol=7, fontsize=6.8,
-                            handlelength=2.0, columnspacing=1.0, borderpad=0.3))
+                            handlelength=2.0, columnspacing=1.0, borderpad=0.3, handler_map={tuple: HandlerTuple(ndivide=None, pad=0.1)}))
     return fig
 
 
