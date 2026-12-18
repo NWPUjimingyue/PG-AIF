@@ -357,31 +357,39 @@ def fig_theory():
 
 # ------------------------------------------------------------------ Fig. 9: knowledge ablation and block withdrawal
 def fig_ablation():
-    H = 3.30
+    H = 3.05
     fig = plt.figure(figsize=(W2, H))
-    B, PH = 0.62, 2.58
-    ax_a = fig.add_axes([1.38 / W2, B / H, 2.08 / W2, PH / H]); ax_b = fig.add_axes([4.32 / W2, B / H, 2.78 / W2, PH / H])
-    cfg = ["Full PG-AIF", "No temporal prior", "Full covariance in blocks", "No block structure", "Raw sensor channels"]
-    lab = ["Full PG-AIF", "No temporal prior", "Covariance in blocks", "No block structure", "Raw sensor signals"]
-    for k, c_ in enumerate(cfg):
-        v = 100 * xr["ablation_magnitude"][c_]["macro_f1"]
-        col = BLUE if k == 0 else GRAY
-        ax_a.plot(v, k, "o" if k == 0 else "s", ms=5.6, mfc=col, mec="k", mew=0.6, zorder=3)
-        ax_a.text(v + 0.35, k, f"{v:.2f}", ha="left", va="center", fontsize=6.8)
-    ax_a.set_yticks(range(len(cfg))); ax_a.set_yticklabels(lab, fontsize=6.8); ax_a.set_ylim(len(cfg) - 0.5, -0.6)
-    ax_a.set_xlim(66, 77); ax_a.set_xticks([66, 68, 70, 72, 74, 76]); ax_a.tick_params(axis="y", length=0)
-    ax_a.set_xlabel("Event macro-F1 (%)")
-    groups = ["D", "S", "C", "A"]; bw = 0.19
+    B, PH, L, PW, GAP = 0.66, 2.10, 1.42, 2.46, 0.74
+    ax_a = fig.add_axes([L / W2, B / H, PW / W2, PH / H]); ax_b = fig.add_axes([(L + PW + GAP) / W2, B / H, PW / W2, PH / H])
+    full = 100 * xr["ablation_magnitude"]["Full PG-AIF"]["macro_f1"]
+    cfg = [("No temporal prior", "Without temporal prior"),
+           ("Full covariance in blocks", "Correlated channels\nwithin each block"),
+           ("No block structure", "One covariance over all\nchannels, no blocks"),
+           ("Raw sensor channels", "Raw sensor signals in\nplace of the evidence map")]
+    for k, (key, lab) in enumerate(cfg):
+        d = 100 * xr["ablation_magnitude"][key]["macro_f1"] - full
+        ax_a.barh(k, d, 0.56, color=GRAY, edgecolor="k", lw=0.6, zorder=2)
+        ax_a.text(d - 0.08, k, f"{d:.2f}".replace("-", "\u2212"), ha="right", va="center", fontsize=6.8)
+    ax_a.axvline(0, color="k", lw=0.9)
+    ax_a.set_yticks(range(len(cfg))); ax_a.set_yticklabels([c[1] for c in cfg], fontsize=6.8); ax_a.set_ylim(len(cfg) - 0.45, -0.75)
+    ax_a.set_xlim(-5.0, 0.3); ax_a.set_xticks([-5, -4, -3, -2, -1, 0]); ax_a.set_xticklabels(["\u22125", "\u22124", "\u22123", "\u22122", "\u22121", "0"])
+    ax_a.tick_params(axis="y", length=0)
+    ax_a.set_xlabel("Change of event macro-F1 (points)")
+    ax_a.text(0.02, 0.97, f"Full PG-AIF: {full:.2f}%", transform=ax_a.transAxes, ha="left", va="top", fontsize=7)
+    groups = ["D", "S", "C", "A"]; gl = ["Dynamics", "Safety", "Consistency", "Actuation"]; bw = 0.19
+    lab = {"PG-AIF marginalized": "PG-AIF, marginalized", "PG-AIF zero-filled": "PG-AIF, zero-filled",
+           "Random forest imputed": "Random forest, mean-imputed", "XGBoost imputed": "XGBoost, mean-imputed"}
     for k, mth in enumerate(WMETH):
         c, h, fill = WSTY[mth]
         loss = [100 * (xr["withdrawal"]["none"][mth] - xr["withdrawal"][g][mth]) for g in groups]
-        hbar(ax_b, np.arange(4) + (k - 1.5) * bw, loss, bw, c, h, fill=fill)
-    ax_b.set_xticks(range(4)); ax_b.set_xticklabels(groups); ax_b.set_xlabel("Withdrawn block")
-    ax_b.set_xlim(-0.55, 3.55); ax_b.set_ylim(0, 75); ax_b.set_yticks([0, 10, 20, 30, 40, 50, 60]); ax_b.set_ylabel("Loss of event macro-F1 (points)")
+        xs = np.arange(4) + (k - 1.5) * bw
+        hbar(ax_b, xs, loss, bw, c, h, fill=fill)
+    ax_b.set_xticks(range(4)); ax_b.set_xticklabels(gl); ax_b.set_xlabel("Withdrawn evidence block")
+    ax_b.set_xlim(-0.55, 3.55); ax_b.set_ylim(0, 80); ax_b.set_yticks([0, 10, 20, 30, 40, 50, 60]); ax_b.set_ylabel("Drop of event macro-F1 (points)")
     ax_b.tick_params(axis="x", top=False, length=0)
-    frame_legend(ax_b.legend([bar_patch(*WSTY[m][:2], WSTY[m][2]) for m in WMETH], WMETH, loc="upper center", ncol=2, fontsize=6.8,
-                             handlelength=1.4, columnspacing=0.8, handletextpad=0.3, borderpad=0.3))
-    sublabel(fig, [ax_a, ax_b], 0.02, ["(a) Knowledge ablation, held-out magnitude", "(b) Loss under block withdrawal, IID split"])
+    frame_legend(ax_b.legend([bar_patch(*WSTY[m][:2], WSTY[m][2]) for m in WMETH], [lab[m] for m in WMETH], loc="upper center", ncol=2,
+                             fontsize=6.5, handlelength=1.4, columnspacing=0.7, handletextpad=0.3, borderpad=0.3))
+    sublabel(fig, [ax_a, ax_b], 0.02, ["(a) Removal of physical knowledge, held-out magnitude", "(b) One evidence block withdrawn, IID split"])
     return fig
 
 
@@ -399,30 +407,32 @@ def roc(neg, pos):
 
 def fig_uavfd():
     fd = json.load(open(os.path.join(HERE, "uavfd_results.json")))
-    H = 2.30
+    H = 2.36
     fig = plt.figure(figsize=(WC, H))
-    B, PH, PW = 0.58, 1.58, 1.14
-    ax_a = fig.add_axes([0.50 / WC, B / H, PW / WC, PH / H]); ax_b = fig.add_axes([2.22 / WC, B / H, PW / WC, PH / H])
-    lab3 = ["Normal", "5%", "10%"]; norm = PowerNorm(0.5, 0, 6)
+    B, PH, PW = 0.62, 1.50, 1.14
+    ax_a = fig.add_axes([0.62 / WC, B / H, PW / WC, PH / H]); ax_b = fig.add_axes([2.28 / WC, B / H, PW / WC, PH / H])
+    lab3 = ["Intact", "5% chip", "10% chip"]; keys = ["Normal", "5%", "10%"]; norm = PowerNorm(0.5, 0, 6)
     M = np.array(fd["confusion"]["instantaneous"])
     ax_a.imshow(M, cmap=SEQ, norm=norm, aspect="auto")
     for i in range(3):
         for j in range(3):
             ax_a.text(j, i, f"{M[i, j]}", ha="center", va="center", fontsize=7.5, color=tcol(SEQ(norm(M[i, j]))))
-    ax_a.set_xticks(range(3)); ax_a.set_xticklabels(lab3); ax_a.set_yticks(range(3)); ax_a.set_yticklabels(lab3)
+    ax_a.set_xticks(range(3)); ax_a.set_xticklabels(lab3, fontsize=6.6); ax_a.set_yticks(range(3)); ax_a.set_yticklabels(lab3, fontsize=6.6)
     ax_a.tick_params(top=False, right=False, length=0)
-    ax_a.set_xlabel("Isolated damage", labelpad=1); ax_a.set_ylabel("True damage", labelpad=1)
+    ax_a.set_xlabel("Isolated propeller", labelpad=1); ax_a.set_ylabel("True propeller", labelpad=1)
+    rng = np.random.default_rng(3)
     SI, ST = fd["flight_score"]["instantaneous"], fd["flight_score"]["temporal"]
-    for (neg, pos), c, ls, nm in [((ST["Normal"], ST["5%"] + ST["10%"]), BLUE, "-", "Temporal"),
-                                  ((SI["Normal"], SI["5%"] + SI["10%"]), ORANGE, "--", "Instant.")]:
-        r = roc(neg, pos)
-        ax_b.plot(r[:, 0], r[:, 1], color=c, ls=ls, lw=1.3, drawstyle="steps-post", label=f"{nm}, {auroc(neg, pos):.3f}", zorder=3)
-    ax_b.plot([0, 1], [0, 1], color="k", lw=0.7, ls=(0, (1.5, 1.5)), zorder=2)
-    ax_b.set_xlim(-0.02, 1.02); ax_b.set_ylim(-0.02, 1.05); ax_b.set_xticks([0, 0.5, 1]); ax_b.set_yticks([0, 0.5, 1.0])
-    ax_b.set_xlabel("False-positive rate", labelpad=1); ax_b.set_ylabel("True-positive rate", labelpad=1)
-    frame_legend(ax_b.legend(loc="lower right", borderaxespad=0.5, handlelength=1.6, handletextpad=0.3, borderpad=0.25,
-                             fontsize=6.0))
-    sublabel(fig, [ax_a, ax_b], 0.02, ["(a) Instantaneous variant", "(b) ROC of the flight score"], fontsize=7.6)
+    for g, key in enumerate(keys):
+        for dat, c, mk, dx, fill in [(SI, ORANGE, "s", -0.18, "w"), (ST, BLUE, "o", 0.18, BLUE)]:
+            v = np.array(dat[key]); xj = g + dx + rng.uniform(-0.06, 0.06, len(v))
+            ax_b.plot(xj, v, mk, color=c, mfc=fill, mec=c, mew=0.9, ms=3.8, ls="none", zorder=3)
+    ax_b.axhline(0.5, color="k", lw=0.8, ls=(0, (4, 2)), zorder=2)
+    ax_b.set_xticks(range(3)); ax_b.set_xticklabels(lab3, fontsize=6.6); ax_b.set_xlim(-0.5, 2.5); ax_b.set_ylim(-0.02, 1.05)
+    ax_b.set_yticks([0, 0.5, 1.0]); ax_b.set_ylabel(r"Flight score $\bar P^{\rm d}$", labelpad=1); ax_b.tick_params(axis="x", top=False)
+    hand = [Line2D([], [], marker="s", ls="none", mfc="w", mec=ORANGE, mew=0.9, ms=4), Line2D([], [], marker="o", ls="none", mfc=BLUE, mec=BLUE, ms=4)]
+    frame_legend(ax_b.legend(hand, ["Instantaneous", "Temporal"], loc="lower right", fontsize=6.4, handletextpad=0.2, borderpad=0.3,
+                             borderaxespad=0.35, labelspacing=0.2))
+    sublabel(fig, [ax_a, ax_b], 0.02, ["(a) Instantaneous variant", "(b) Flight score per flight"], fontsize=7.6)
     return fig
 
 
