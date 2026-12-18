@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+pgaif/libpgsim.so
+data/*.npz
+figures/tikz/*.aux
+figures/tikz/*.log
+figures/tikz/fig_framework.pdf
+figures/tikz/fig_factor_graph.pdf
+.pytest_cache/
+figures/pdf/

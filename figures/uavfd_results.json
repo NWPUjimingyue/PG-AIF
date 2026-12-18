@@ -1,0 +1,147 @@
+{
+ "description": "Flight-level results of PG-AIF on the 18 hexarotor flights of UAV-FD (Baldini et al., Zenodo, doi:10.5281/zenodo.7648996), six folds that each hold out one motor index with its three flights. Safety and consistency blocks withdrawn by exact marginalization, two diagonal components, T = 1; the temporal variant uses a self-transition of 0.985. Window beliefs are pooled per flight by geometric averaging into q_bar, and the flight score is 1 - q_bar(Normal).",
+ "classes": [
+  "Normal",
+  "5%",
+  "10%"
+ ],
+ "confusion": {
+  "instantaneous": [
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    0,
+    5,
+    1
+   ],
+   [
+    1,
+    0,
+    5
+   ]
+  ],
+  "temporal": [
+   [
+    5,
+    0,
+    1
+   ],
+   [
+    2,
+    3,
+    1
+   ],
+   [
+    1,
+    0,
+    5
+   ]
+  ]
+ },
+ "flight_score": {
+  "instantaneous": {
+   "Normal": [
+    0.41,
+    0.45,
+    0.47,
+    0.5,
+    0.58,
+    0.69
+   ],
+   "5%": [
+    0.56,
+    0.61,
+    0.68,
+    0.68,
+    0.77,
+    0.84
+   ],
+   "10%": [
+    0.61,
+    0.74,
+    0.84,
+    0.86,
+    0.87,
+    1.0
+   ]
+  },
+  "temporal": {
+   "Normal": [
+    0.05,
+    0.08,
+    0.11,
+    0.18,
+    0.38,
+    0.69
+   ],
+   "5%": [
+    0.46,
+    0.47,
+    0.67,
+    0.73,
+    0.81,
+    0.96
+   ],
+   "10%": [
+    0.49,
+    0.92,
+    0.95,
+    0.97,
+    0.99,
+    1.0
+   ]
+  }
+ },
+ "table6": {
+  "note": "values with 95% bootstrap intervals over the six held-out motor groups (10,000 draws)",
+  "instantaneous": {
+   "accuracy": 0.833,
+   "macro_f1": [
+    0.837,
+    0.704,
+    0.944
+   ],
+   "presence_f1": [
+    0.923,
+    0.857,
+    1.0
+   ],
+   "auroc": [
+    0.917,
+    0.736,
+    1.0
+   ],
+   "brier": [
+    0.143,
+    0.103,
+    0.182
+   ]
+  },
+  "temporal": {
+   "accuracy": 0.722,
+   "macro_f1": [
+    0.717,
+    0.492,
+    0.892
+   ],
+   "presence_f1": [
+    0.818,
+    0.571,
+    0.96
+   ],
+   "auroc": [
+    0.944,
+    0.778,
+    1.0
+   ],
+   "brier": [
+    0.092,
+    0.032,
+    0.156
+   ]
+  }
+ }
+}

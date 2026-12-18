@@ -1,0 +1,83 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{amsmath}
+\usepackage{txfonts}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{navy}{HTML}{0072BD}
+\definecolor{dred}{HTML}{A2142F}
+\definecolor{orng}{HTML}{D95319}
+\definecolor{sky}{HTML}{B8860B}
+\definecolor{purp}{HTML}{7E2F8E}
+\definecolor{gry}{HTML}{1A1A1A}
+\begin{document}
+\fontsize{8.5}{10}\selectfont
+\begin{tikzpicture}[
+  var/.style={circle,draw,line width=0.9pt,fill=white,minimum size=0.70cm,inner sep=0pt},
+  pair/.style={ellipse,draw,line width=0.9pt,fill=white,minimum width=1.25cm,minimum height=0.62cm,inner sep=0pt},
+  obs/.style={rectangle,rounded corners=1.5pt,draw,line width=0.9pt,fill=white,minimum width=0.62cm,minimum height=0.50cm,inner sep=0pt},
+  fac/.style={rectangle,draw=black,fill=black,minimum size=0.17cm,inner sep=0pt},
+  lnk/.style={line width=0.7pt},
+  msg/.style={-{Stealth[length=4pt,width=3.4pt]},line width=0.9pt},
+]
+  % ---------------- column k-1 (compact)
+  \node[var,draw=navy] (z0) at (0,2.6) {$z_{k-1}$};
+  \node[var,draw=dred] (f0) at (0,4.05) {$f_{k-1}$};
+  \node[fac] (rf0) at (0,3.33) {};
+  \draw[lnk] (z0) -- (rf0) -- (f0);
+  \node[fac] (ef0) at (0,1.35) {};
+  \node[obs,draw=gry,minimum width=0.95cm] (e0) at (0,0.10) {$\mathbf e_{k-1}$};
+  \draw[lnk] (z0) -- (ef0) -- (e0);
+  \node[anchor=west,inner sep=1.5pt] at (ef0.east) {$\psi_\theta$};
+  % ---------------- column k (expanded)
+  \def\xk{4.1}
+  \node[var,draw=navy] (z1) at (\xk,2.6) {$z_k$};
+  \node[var,draw=dred] (f1) at (\xk,4.05) {$f_k$};
+  \node[fac] (rf1) at (\xk,3.33) {};
+  \draw[lnk] (z1) -- (rf1) -- (f1);
+  \node[anchor=west,inner sep=2pt] at (rf1.east) {$\mathbb I[f_k=\mathbb I(z_k\neq0)]$};
+  \node[fac] (pf1) at (\xk,1.95) {};
+  \node[pair,draw=gry] (u1) at (\xk,1.35) {$(z_k,n_k)$};
+  \draw[lnk] (z1) -- (pf1) -- (u1);
+  \node[anchor=west,inner sep=2pt] at (pf1.east) {$\pi_{z_kn_k}$};
+  % bus to the four block factors
+  \draw[lnk] (u1.south) -- (\xk,0.80);
+  \draw[lnk] (\xk-1.65,0.80) -- (\xk+0.40,0.80);
+  \draw[lnk] (\xk+0.70,0.80) -- (\xk+1.65,0.80);
+  \draw[lnk,dashed,draw=sky] (\xk+0.40,0.80) -- (\xk+0.70,0.80);
+  \foreach \b/\c/\dx in {D/navy/-1.65,S/orng/-0.55,A/purp/1.65} {
+    \node[fac] (bf\b) at (\xk+\dx,0.55) {};
+    \node[obs,draw=\c] (eb\b) at (\xk+\dx,-0.10) {$\mathbf e_k^{\mathrm{\b}}$};
+    \draw[lnk] (\xk+\dx,0.80) -- (bf\b) -- (eb\b);
+    \node[anchor=west,inner sep=1.5pt] at (bf\b.east) {$\psi_{\mathrm{\b}}$};
+  }
+  % withdrawn block C
+  \node[fac,draw=sky,fill=white,line width=0.8pt] (bfC) at (\xk+0.55,0.55) {};
+  \node[obs,draw=sky,dashed] (ebC) at (\xk+0.55,-0.10) {$\mathbf e_k^{\mathrm C}$};
+  \draw[lnk,dashed,draw=sky] (\xk+0.55,0.80) -- (bfC) -- (ebC);
+  \node[anchor=north,inner sep=1.5pt,align=center] at (ebC.south) {withdrawn:\\ factor $\equiv1$};
+  % ---------------- column k+1 (compact)
+  \def\xn{8.4}
+  \node[var,draw=navy] (z2) at (\xn,2.6) {$z_{k+1}$};
+  \node[var,draw=dred] (f2) at (\xn,4.05) {$f_{k+1}$};
+  \node[fac] (rf2) at (\xn,3.33) {};
+  \draw[lnk] (z2) -- (rf2) -- (f2);
+  \node[fac] (ef2) at (\xn,1.35) {};
+  \node[obs,draw=gry,minimum width=0.95cm] (e2) at (\xn,0.10) {$\mathbf e_{k+1}$};
+  \draw[lnk] (z2) -- (ef2) -- (e2);
+  \node[anchor=west,inner sep=1.5pt] at (ef2.east) {$\psi_\theta$};
+  % ---------------- transition factors and messages
+  \node[fac] (A01) at (2.05,2.6) {};
+  \node[fac] (A12) at (6.25,2.6) {};
+  \draw[lnk] (z0) -- (A01) -- (z1);
+  \draw[lnk] (z1) -- (A12) -- (z2);
+  \node[anchor=north,inner sep=2.5pt] at (A01.south) {$A$};
+  \node[anchor=north,inner sep=2.5pt] at (A12.south) {$A$};
+  \draw[msg,draw=navy] (2.35,2.92) -- node[above,text=black,inner sep=1.5pt] {$m_k^-$} (3.60,2.92);
+  \draw[msg,draw=purp] (\xk-0.95,0.98) -- node[left,text=black,inner sep=1.5pt] {$m_k^E$} (\xk-0.95,2.22);
+  % ---------------- update equations
+  \node[anchor=west] at (-0.55,-1.50) {$m_k^{-}(z)=\sum_{z'}q_{k-1}(z')A_{z'z}$};
+  \node[anchor=west] at (-0.55,-2.00) {$P_k^{\mathrm d}=1-q_k(0)$};
+  \node[anchor=west] at (3.75,-1.50) {$m_k^{E}(z)=\big[\sum_n\pi_{zn}\prod_{b\in\mathcal O_k}\psi_{znb}(\tilde{\mathbf e}_k^{b})\big]^{1/T}$};
+  \node[anchor=west] at (3.75,-2.00) {$q_k(z)\propto m_k^{-}(z)\,m_k^{E}(z)$};
+\end{tikzpicture}
+\end{document}
