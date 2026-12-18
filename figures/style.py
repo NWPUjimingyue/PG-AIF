@@ -1,6 +1,5 @@
-"""Common style of the result figures: Times-like serif text, left and bottom axis lines with inward ticks on all four
-sides, framed legends, dashed reference grids and vector PDF output at the column widths of the double-column Elsevier
-layout."""
+"""Common style of the result figures: Times-like serif text, boxed axes with inward ticks on all four sides, no grid,
+framed legends and vector PDF output at the column widths of the double-column Elsevier layout."""
 import glob
 import os
 import string
@@ -29,10 +28,10 @@ plt.rcParams.update({
     "legend.framealpha": 1.0, "legend.facecolor": "w", "legend.borderpad": 0.35, "legend.handletextpad": 0.5,
     "legend.labelspacing": 0.25, "legend.columnspacing": 1.2, "legend.borderaxespad": 0.45, "patch.linewidth": 0.6,
     "hatch.linewidth": 0.6, "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.bbox": "standard", "savefig.dpi": 400,
-    "image.interpolation": "nearest", "axes.spines.top": False, "axes.spines.right": False, "axes.titlelocation": "left"})
+    "image.interpolation": "nearest", "axes.spines.top": True, "axes.spines.right": True,
+    "axes.titlelocation": "center"})
 
 OUT = os.environ.get("PGAIF_FIGURES", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pdf"))
-GRIDC = "#9A9A9A"
 
 
 def label(fig, axs, ys, letters=None):
@@ -58,12 +57,6 @@ def sublabel(fig, axs, ys, texts, fontsize=8):
 def frame_legend(lg):
     lg.get_frame().set_linewidth(0.7)
     return lg
-
-
-def kgrid(ax, axis="y"):
-    """Thin dashed grid behind the data."""
-    ax.set_axisbelow(True)
-    ax.grid(True, axis=axis, color=GRIDC, lw=0.4, ls=(0, (3, 2.5)), zorder=0)
 
 
 def save(fig, name):

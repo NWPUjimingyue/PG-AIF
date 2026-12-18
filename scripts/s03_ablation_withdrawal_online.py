@@ -1,4 +1,4 @@
-"""Knowledge ablation and block withdrawal (Section 5.6, Fig. 8) and the matched online detectors (Section 5.4,
+"""Knowledge ablation and block withdrawal (Section 5.6, Fig. 9) and the matched online detectors (Section 5.4,
 Fig. 6(c) and (d)); writes results/extra_results.json."""
 import os
 import sys

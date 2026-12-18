@@ -74,4 +74,10 @@ for k, e in th["episodes"].items():
     print(f"  {k:10s} alpha {e['alpha']:.2f}  alarm {hit[0] * sim.DT:.2f} s after onset" if len(hit) else f"  {k}: no alarm",
           f" largest block evidence {dict(zip('DSCA', np.round(blk.max(0), 1).tolist()))} nats,"
           f" largest score outside the event {max(e['pd'][10:a].max(), e['pd'][b + 5:].max()):.2f}")
+print("Section 5.5 (accuracy and complexity aligned on the onset, Fig. 8)")
+for k, (comp, acc) in th["acc_comp_curves"].items():
+    comp = np.asarray(comp); acc = np.asarray(acc)
+    print(f"  {k:10s} negative accuracy: peak {acc.max():.2f} nats at {(acc.argmax() - 20) * sim.DT:.2f} s, last 0.5 s {acc[-10:].mean():.2f};"
+          f" complexity: before onset {comp[:20].mean():.4f}, peak {comp.max():.3f} at {(comp.argmax() - 20) * sim.DT:.2f} s,"
+          f" last 0.5 s {comp[-10:].mean():.4f} nats")
 print("written:", os.path.join(ex.RESULTS, "theory.pkl"))

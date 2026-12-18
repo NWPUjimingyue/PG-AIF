@@ -1,4 +1,4 @@
-"""Draws Figs. 3 to 9 into figures/pdf from results/ and figures/uavfd_results.json, and compiles the two schematic
+"""Draws Figs. 3 to 10 into figures/pdf from results/ and figures/uavfd_results.json, and compiles the two schematic
 figures (Figs. 1 and 2) from their TikZ sources when pdflatex is available."""
 import os
 import sys

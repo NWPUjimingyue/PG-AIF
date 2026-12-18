@@ -24,10 +24,10 @@ A fault and an exogenous disturbance raise the same tracking residual but call f
 | `pgaif/comparators.py` | Logistic regression, RBF-SVM, random forest, XGBoost and TinyTCN on event windows |
 | `pgaif/experiments.py` | Isolation and online detection under the three protocols |
 | `pgaif/extra.py` | Knowledge ablation, block withdrawal, matched online detectors, bounds of Theorems 1 and 2 |
-| `pgaif/theory.py` | Numerical checks of the theory, faithfulness of the block attribution, episodes of Fig. 7 |
+| `pgaif/theory.py` | Numerical checks of the theory, faithfulness of the block attribution, episodes of Fig. 7, accuracy and complexity of Fig. 8 |
 | `scripts/` | Pipeline `s01` to `s06`, run in order by `run_all.sh` |
 | `results/` | Summaries behind the figures and tables, as produced by the pipeline (`main_results.json`, `extra_results.json`, `theory.pkl`) |
-| `figures/` | `make_figures.py` (Figs. 3 to 9), `style.py`, `uavfd_results.json`, TikZ sources of Figs. 1 and 2 |
+| `figures/` | `make_figures.py` (Figs. 3 to 10), `style.py`, `uavfd_results.json`, TikZ sources of Figs. 1 and 2 |
 | `tests/` | Checks of Lemmas 1 and 2, Theorem 1, Corollary 1, Theorem 2 and the simulator |
 
 ## Installation
@@ -61,10 +61,10 @@ The episode pool (`data/pool.npz`, about 130 MB) and the per-frame posteriors ar
 |---|---|---|
 | Section 2 (benchmark, Tables 1 to 4): 4,500 episodes, nominal RMS tracking errors, clearance to the background obstacles, losses of thrust and torque authority | `s01_make_pool.py` | `data/pool.npz`, printed values |
 | Sections 5.2 and 5.4: event macro-F1 with bootstrap intervals, recall and confusion of the seven models under the IID, held-out mission and held-out magnitude protocols; precision, recall, F1, delay and false alarms of the online alarm; Figs. 4 and 6(a), (b) | `s02_isolation_detection.py` | `results/main_results.json`, `data/post_*.npz` |
-| Section 5.6 and Fig. 8: knowledge ablation and block withdrawal; Section 5.4 and Fig. 6(c), (d): PG-AIF, its instantaneous variant, XGBoost + HMM, XGBoost frame and CUSUM | `s03_ablation_withdrawal_online.py` | `results/extra_results.json` |
-| Sections 4.1, 4.2 and 4.4, Fig. 3: self-transitions, saturation constants, Dobrushin coefficient, memory time, least evidence rate, prior gain, Spearman correlations, Bhattacharyya bounds with and without each block, isolation time; Section 5.3 and Fig. 5: class-conditional means; Section 5.5 and Fig. 7: episodes and faithfulness of the block attribution | `s04_theory_checks.py` | `results/theory.pkl`, printed values |
+| Section 5.6 and Fig. 9: knowledge ablation and block withdrawal; Section 5.4 and Fig. 6(c), (d): PG-AIF, its instantaneous variant, XGBoost + HMM, XGBoost frame and CUSUM | `s03_ablation_withdrawal_online.py` | `results/extra_results.json` |
+| Sections 4.1, 4.2 and 4.4, Fig. 3: self-transitions, saturation constants, Dobrushin coefficient, memory time, least evidence rate, prior gain, Spearman correlations, Bhattacharyya bounds with and without each block, isolation time; Section 5.3 and Fig. 5(a): class-conditional means; Section 5.5 and Figs. 5(b), 7 and 8: faithfulness of the block attribution, episodes, accuracy and complexity aligned on the onset | `s04_theory_checks.py` | `results/theory.pkl`, printed values |
 | Section 3.1: temperature per protocol; Section 5.4: sources of the false alarms; Section 5.7: cost of one frame of Algorithm 1; Table 6: accuracy, macro-F1, presence F1 and AUROC from the flight-level results | `s05_false_alarms_timing.py` | printed values |
-| Figs. 1 to 9 | `s06_figures.py` | `figures/pdf/` |
+| Figs. 1 to 10 | `s06_figures.py` | `figures/pdf/` |
 
 Every script prints the numbers of the sections it covers, so they can be compared with the manuscript line by line. The timing of Section 5.7 depends on the processor.
 
@@ -87,7 +87,7 @@ All random numbers come from fixed seeds (simulator seeds 20260918 to 20260922, 
 
 ## Real flights (UAV-FD)
 
-Section 5.7 validates the assessor on the public UAV-FD records of a hexarotor with chipped propellers (A. Baldini et al., ICUAS 2023; data at [doi:10.5281/zenodo.7648996](https://doi.org/10.5281/zenodo.7648996)). The records are not redistributed here. Fig. 9 and Table 6 are drawn from the flight-level results of that run, stored in `figures/uavfd_results.json` (confusion counts and flight scores of the instantaneous and temporal variants, and the bootstrap intervals of Table 6); `s05_false_alarms_timing.py` recomputes accuracy, macro-F1, presence F1 and AUROC from them. We thank A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi and A. Monteriù for releasing the UAV-FD dataset.
+Section 5.7 validates the assessor on the public UAV-FD records of a hexarotor with chipped propellers (A. Baldini et al., ICUAS 2023; data at [doi:10.5281/zenodo.7648996](https://doi.org/10.5281/zenodo.7648996)). The records are not redistributed here. Fig. 10 and Table 6 are drawn from the flight-level results of that run, stored in `figures/uavfd_results.json` (confusion counts and flight scores of the instantaneous and temporal variants, and the bootstrap intervals of Table 6); `s05_false_alarms_timing.py` recomputes accuracy, macro-F1, presence F1 and AUROC from them. We thank A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi and A. Monteriù for releasing the UAV-FD dataset.
 
 ## License and citation
 

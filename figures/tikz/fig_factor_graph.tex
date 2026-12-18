@@ -9,19 +9,23 @@
 \definecolor{sky}{HTML}{B8860B}
 \definecolor{purp}{HTML}{7E2F8E}
 \definecolor{gry}{HTML}{1A1A1A}
+\definecolor{fD}{HTML}{A9CBE8}
+\definecolor{fS}{HTML}{F2BDA5}
+\definecolor{fA}{HTML}{D2B9DD}
+\definecolor{fE}{HTML}{D0D0D0}
 \begin{document}
 \fontsize{8.5}{10}\selectfont
 \begin{tikzpicture}[
-  var/.style={circle,draw,line width=0.9pt,fill=white,minimum size=0.70cm,inner sep=0pt},
-  pair/.style={ellipse,draw,line width=0.9pt,fill=white,minimum width=1.25cm,minimum height=0.62cm,inner sep=0pt},
-  obs/.style={rectangle,rounded corners=1.5pt,draw,line width=0.9pt,fill=white,minimum width=0.62cm,minimum height=0.50cm,inner sep=0pt},
+  var/.style={circle,draw,line width=0.8pt,fill=white,minimum size=0.70cm,inner sep=0pt},
+  pair/.style={ellipse,draw,line width=0.8pt,fill=white,minimum width=1.25cm,minimum height=0.62cm,inner sep=0pt},
+  obs/.style={rectangle,draw,line width=0.8pt,fill=fE,minimum width=0.62cm,minimum height=0.50cm,inner sep=0pt},
   fac/.style={rectangle,draw=black,fill=black,minimum size=0.17cm,inner sep=0pt},
   lnk/.style={line width=0.7pt},
   msg/.style={-{Stealth[length=4pt,width=3.4pt]},line width=0.9pt},
 ]
   % ---------------- column k-1 (compact)
-  \node[var,draw=navy] (z0) at (0,2.6) {$z_{k-1}$};
-  \node[var,draw=dred] (f0) at (0,4.05) {$f_{k-1}$};
+  \node[var,draw=gry] (z0) at (0,2.6) {$z_{k-1}$};
+  \node[var,draw=gry] (f0) at (0,4.05) {$f_{k-1}$};
   \node[fac] (rf0) at (0,3.33) {};
   \draw[lnk] (z0) -- (rf0) -- (f0);
   \node[fac] (ef0) at (0,1.35) {};
@@ -30,8 +34,8 @@
   \node[anchor=west,inner sep=1.5pt] at (ef0.east) {$\psi_\theta$};
   % ---------------- column k (expanded)
   \def\xk{4.1}
-  \node[var,draw=navy] (z1) at (\xk,2.6) {$z_k$};
-  \node[var,draw=dred] (f1) at (\xk,4.05) {$f_k$};
+  \node[var,draw=gry] (z1) at (\xk,2.6) {$z_k$};
+  \node[var,draw=gry] (f1) at (\xk,4.05) {$f_k$};
   \node[fac] (rf1) at (\xk,3.33) {};
   \draw[lnk] (z1) -- (rf1) -- (f1);
   \node[anchor=west,inner sep=2pt] at (rf1.east) {$\mathbb I[f_k=\mathbb I(z_k\neq0)]$};
@@ -43,22 +47,22 @@
   \draw[lnk] (u1.south) -- (\xk,0.80);
   \draw[lnk] (\xk-1.65,0.80) -- (\xk+0.40,0.80);
   \draw[lnk] (\xk+0.70,0.80) -- (\xk+1.65,0.80);
-  \draw[lnk,dashed,draw=sky] (\xk+0.40,0.80) -- (\xk+0.70,0.80);
-  \foreach \b/\c/\dx in {D/navy/-1.65,S/orng/-0.55,A/purp/1.65} {
+  \draw[lnk,dashed] (\xk+0.40,0.80) -- (\xk+0.70,0.80);
+  \foreach \b/\c/\dx in {D/fD/-1.65,S/fS/-0.55,A/fA/1.65} {
     \node[fac] (bf\b) at (\xk+\dx,0.55) {};
-    \node[obs,draw=\c] (eb\b) at (\xk+\dx,-0.10) {$\mathbf e_k^{\mathrm{\b}}$};
+    \node[obs,draw=gry,fill=\c] (eb\b) at (\xk+\dx,-0.10) {$\mathbf e_k^{\mathrm{\b}}$};
     \draw[lnk] (\xk+\dx,0.80) -- (bf\b) -- (eb\b);
     \node[anchor=west,inner sep=1.5pt] at (bf\b.east) {$\psi_{\mathrm{\b}}$};
   }
   % withdrawn block C
-  \node[fac,draw=sky,fill=white,line width=0.8pt] (bfC) at (\xk+0.55,0.55) {};
-  \node[obs,draw=sky,dashed] (ebC) at (\xk+0.55,-0.10) {$\mathbf e_k^{\mathrm C}$};
-  \draw[lnk,dashed,draw=sky] (\xk+0.55,0.80) -- (bfC) -- (ebC);
+  \node[fac,draw=gry,fill=white,line width=0.8pt] (bfC) at (\xk+0.55,0.55) {};
+  \node[obs,draw=gry,fill=white,dashed] (ebC) at (\xk+0.55,-0.10) {$\mathbf e_k^{\mathrm C}$};
+  \draw[lnk,dashed] (\xk+0.55,0.80) -- (bfC) -- (ebC);
   \node[anchor=north,inner sep=1.5pt,align=center] at (ebC.south) {withdrawn:\\ factor $\equiv1$};
   % ---------------- column k+1 (compact)
   \def\xn{8.4}
-  \node[var,draw=navy] (z2) at (\xn,2.6) {$z_{k+1}$};
-  \node[var,draw=dred] (f2) at (\xn,4.05) {$f_{k+1}$};
+  \node[var,draw=gry] (z2) at (\xn,2.6) {$z_{k+1}$};
+  \node[var,draw=gry] (f2) at (\xn,4.05) {$f_{k+1}$};
   \node[fac] (rf2) at (\xn,3.33) {};
   \draw[lnk] (z2) -- (rf2) -- (f2);
   \node[fac] (ef2) at (\xn,1.35) {};
