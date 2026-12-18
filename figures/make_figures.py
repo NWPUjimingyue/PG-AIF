@@ -1,4 +1,4 @@
-"""Figs. 3 to 10 of the manuscript, drawn from results/ (written by scripts/02 to 04) and figures/uavfd_results.json.
+"""Figs. 3 to 8 of the manuscript, drawn from results/ (written by scripts/02 to 04).
 
 Style: boxed axes with inward ticks, no grid, saturated colours in the default order of standard engineering plotting
 software (green left out), black edges on filled marks and framed legends. Every colour is repeated by a marker, hatch
@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 from style import plt, W2, WC, frame_legend, sublabel, save  # noqa: E402  (sets the rcParams)
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.colors import LinearSegmentedColormap, Normalize, PowerNorm, to_rgb  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, Normalize, to_rgb  # noqa: E402
 from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 # ------------------------------------------------------------------ palette
@@ -56,9 +56,6 @@ SHORT = {"PG-AIF instantaneous": "PG-AIF instant."}
 CLS = ["Wind", "Obstacle", "Sensor", "GNSS drift", "Actuator", "Payload", "W+S", "O+A"]
 CSTY = {"Wind": (BLUE, "o"), "Obstacle": (ORANGE, "s"), "Sensor": (GOLD, "^"), "GNSS drift": (PURPLE, "v"),
         "Actuator": (RED, "D"), "Payload": (CYAN, "P"), "W+S": (BLACK, "X"), "O+A": (GRAY, "*")}
-WMETH = ["PG-AIF marginalized", "PG-AIF zero-filled", "Random forest imputed", "XGBoost imputed"]
-WSTY = {"PG-AIF marginalized": (BLUE, "", None), "PG-AIF zero-filled": (BLUE, "////", "w"),
-        "Random forest imputed": (PURPLE, "\\\\\\\\", "w"), "XGBoost imputed": (RED, "", None)}
 S = ["Nominal", "Wind", "Obstacle", "Sensor", "GNSS drift", "Actuator", "Payload", "W+S", "O+A"]
 PROT = ["iid", "mission", "magnitude"]; PLAB = ["IID", "Held-out mission", "Held-out magnitude"]
 DT = 0.05
@@ -128,9 +125,9 @@ def _fmt(v):
 
 
 def fig_fingerprint():
-    H = 5.02
+    H = 3.18
     fig = plt.figure(figsize=(WC, H))
-    x0, w, y0, h = 0.80, 2.10, 2.36, 2.62
+    x0, w, y0, h = 0.72, 2.18, 0.36, 2.76
     ax = fig.add_axes([x0 / WC, y0 / H, w / WC, h / H]); cax = fig.add_axes([(x0 + w + 0.07) / WC, y0 / H, 0.09 / WC, h / H])
     M = th["fingerprint"].T; norm = Normalize(-4, 4)
     im = ax.imshow(M, cmap=DIV, norm=norm, aspect="auto")
@@ -149,24 +146,6 @@ def fig_fingerprint():
     cb.ax.set_yticklabels([f"{t:g}".replace("-", "\u2212") for t in [-4, -2, 0, 2, 4]])
     cb.ax.tick_params(labelsize=6.5, direction="in", length=2.5); cb.outline.set_linewidth(0.7)
     cb.set_label("Standardized class mean", fontsize=7, labelpad=2)
-    # faithfulness of the block attribution
-    f = th["faithfulness"]
-    ax2 = fig.add_axes([0.80 / WC, 0.62 / H, 2.40 / WC, 1.00 / H])
-    base = np.mean([x[2] for x in f if x[0] == "top"])
-    rows = [("None", None), ("Last-ranked", "bottom"), ("Second or third", "random"), ("First-ranked", "top")]
-    for k, (lab, role) in enumerate(rows):
-        r = [x for x in f if x[0] == role] if role else None
-        share = base if role is None else np.mean([x[3] for x in r])
-        c = BLUE if role != "top" else ORANGE
-        ax2.barh(k, share, 0.58, color=c, edgecolor="k", lw=0.6, hatch="" if role != "top" else "////", zorder=2)
-        txt = f"{share:.3f}" if role is None else f"{share:.3f} ({100 * np.mean([x[4] for x in r]):.2f}%)"
-        ax2.text(share + 0.015, k, txt, va="center", ha="left", fontsize=6.6)
-    ax2.set_yticks(range(4)); ax2.set_yticklabels([r[0] for r in rows], fontsize=6.8); ax2.set_ylim(3.5, -0.5)
-    ax2.set_xlim(0, 1.30); ax2.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax2.set_xlabel("Posterior share of the isolated state", labelpad=1.5); ax2.set_ylabel("Withdrawn block", labelpad=2)
-    ax2.tick_params(axis="y", length=0)
-    sublabel(fig, [ax], 1.80, ["(a) Class-conditional signatures"], fontsize=7.8)
-    sublabel(fig, [ax2], 0.02, ["(b) Deletion test of the block attribution"], fontsize=7.8)
     return fig
 
 
@@ -355,92 +334,9 @@ def fig_theory():
     return fig
 
 
-# ------------------------------------------------------------------ Fig. 9: knowledge ablation and block withdrawal
-def fig_ablation():
-    H = 3.05
-    fig = plt.figure(figsize=(W2, H))
-    B, PH, L, PW, GAP = 0.66, 2.10, 1.42, 2.46, 0.74
-    ax_a = fig.add_axes([L / W2, B / H, PW / W2, PH / H]); ax_b = fig.add_axes([(L + PW + GAP) / W2, B / H, PW / W2, PH / H])
-    full = 100 * xr["ablation_magnitude"]["Full PG-AIF"]["macro_f1"]
-    cfg = [("No temporal prior", "Without temporal prior"),
-           ("Full covariance in blocks", "Correlated channels\nwithin each block"),
-           ("No block structure", "One covariance over all\nchannels, no blocks"),
-           ("Raw sensor channels", "Raw sensor signals in\nplace of the evidence map")]
-    for k, (key, lab) in enumerate(cfg):
-        d = 100 * xr["ablation_magnitude"][key]["macro_f1"] - full
-        ax_a.barh(k, d, 0.56, color=GRAY, edgecolor="k", lw=0.6, zorder=2)
-        ax_a.text(d - 0.08, k, f"{d:.2f}".replace("-", "\u2212"), ha="right", va="center", fontsize=6.8)
-    ax_a.axvline(0, color="k", lw=0.9)
-    ax_a.set_yticks(range(len(cfg))); ax_a.set_yticklabels([c[1] for c in cfg], fontsize=6.8); ax_a.set_ylim(len(cfg) - 0.45, -0.75)
-    ax_a.set_xlim(-5.0, 0.3); ax_a.set_xticks([-5, -4, -3, -2, -1, 0]); ax_a.set_xticklabels(["\u22125", "\u22124", "\u22123", "\u22122", "\u22121", "0"])
-    ax_a.tick_params(axis="y", length=0)
-    ax_a.set_xlabel("Change of event macro-F1 (points)")
-    ax_a.text(0.02, 0.97, f"Full PG-AIF: {full:.2f}%", transform=ax_a.transAxes, ha="left", va="top", fontsize=7)
-    groups = ["D", "S", "C", "A"]; gl = ["Dynamics", "Safety", "Consistency", "Actuation"]; bw = 0.19
-    lab = {"PG-AIF marginalized": "PG-AIF, marginalized", "PG-AIF zero-filled": "PG-AIF, zero-filled",
-           "Random forest imputed": "Random forest, mean-imputed", "XGBoost imputed": "XGBoost, mean-imputed"}
-    for k, mth in enumerate(WMETH):
-        c, h, fill = WSTY[mth]
-        loss = [100 * (xr["withdrawal"]["none"][mth] - xr["withdrawal"][g][mth]) for g in groups]
-        xs = np.arange(4) + (k - 1.5) * bw
-        hbar(ax_b, xs, loss, bw, c, h, fill=fill)
-    ax_b.set_xticks(range(4)); ax_b.set_xticklabels(gl); ax_b.set_xlabel("Withdrawn evidence block")
-    ax_b.set_xlim(-0.55, 3.55); ax_b.set_ylim(0, 80); ax_b.set_yticks([0, 10, 20, 30, 40, 50, 60]); ax_b.set_ylabel("Drop of event macro-F1 (points)")
-    ax_b.tick_params(axis="x", top=False, length=0)
-    frame_legend(ax_b.legend([bar_patch(*WSTY[m][:2], WSTY[m][2]) for m in WMETH], [lab[m] for m in WMETH], loc="upper center", ncol=2,
-                             fontsize=6.5, handlelength=1.4, columnspacing=0.7, handletextpad=0.3, borderpad=0.3))
-    sublabel(fig, [ax_a, ax_b], 0.02, ["(a) Removal of physical knowledge, held-out magnitude", "(b) One evidence block withdrawn, IID split"])
-    return fig
-
-
-# ------------------------------------------------------------------ Fig. 10: UAV-FD (archived results of the original run)
-def auroc(neg, pos):
-    neg = np.asarray(neg); pos = np.asarray(pos)
-    return float(np.mean([(p > n) + 0.5 * (p == n) for p in pos for n in neg]))
-
-
-def roc(neg, pos):
-    s = np.r_[neg, pos]; y = np.r_[np.zeros(len(neg)), np.ones(len(pos))]
-    th_ = np.r_[np.inf, np.sort(np.unique(s))[::-1]]
-    return np.array([[(s[y == 0] >= t).mean(), (s[y == 1] >= t).mean()] for t in th_])
-
-
-def fig_uavfd():
-    fd = json.load(open(os.path.join(HERE, "uavfd_results.json")))
-    H = 2.36
-    fig = plt.figure(figsize=(WC, H))
-    B, PH, PW = 0.62, 1.50, 1.14
-    ax_a = fig.add_axes([0.62 / WC, B / H, PW / WC, PH / H]); ax_b = fig.add_axes([2.28 / WC, B / H, PW / WC, PH / H])
-    lab3 = ["Intact", "5% chip", "10% chip"]; keys = ["Normal", "5%", "10%"]; norm = PowerNorm(0.5, 0, 6)
-    M = np.array(fd["confusion"]["instantaneous"])
-    ax_a.imshow(M, cmap=SEQ, norm=norm, aspect="auto")
-    for i in range(3):
-        for j in range(3):
-            ax_a.text(j, i, f"{M[i, j]}", ha="center", va="center", fontsize=7.5, color=tcol(SEQ(norm(M[i, j]))))
-    ax_a.set_xticks(range(3)); ax_a.set_xticklabels(lab3, fontsize=6.6); ax_a.set_yticks(range(3)); ax_a.set_yticklabels(lab3, fontsize=6.6)
-    ax_a.tick_params(top=False, right=False, length=0)
-    ax_a.set_xlabel("Isolated propeller", labelpad=1); ax_a.set_ylabel("True propeller", labelpad=1)
-    rng = np.random.default_rng(3)
-    SI, ST = fd["flight_score"]["instantaneous"], fd["flight_score"]["temporal"]
-    for g, key in enumerate(keys):
-        for dat, c, mk, dx, fill in [(SI, ORANGE, "s", -0.18, "w"), (ST, BLUE, "o", 0.18, BLUE)]:
-            v = np.array(dat[key]); xj = g + dx + rng.uniform(-0.06, 0.06, len(v))
-            ax_b.plot(xj, v, mk, color=c, mfc=fill, mec=c, mew=0.9, ms=3.8, ls="none", zorder=3)
-    ax_b.axhline(0.5, color="k", lw=0.8, ls=(0, (4, 2)), zorder=2)
-    ax_b.set_xticks(range(3)); ax_b.set_xticklabels(lab3, fontsize=6.6); ax_b.set_xlim(-0.5, 2.5); ax_b.set_ylim(-0.02, 1.05)
-    ax_b.set_yticks([0, 0.5, 1.0]); ax_b.set_ylabel(r"Flight score $\bar P^{\rm d}$", labelpad=1); ax_b.tick_params(axis="x", top=False)
-    hand = [Line2D([], [], marker="s", ls="none", mfc="w", mec=ORANGE, mew=0.9, ms=4), Line2D([], [], marker="o", ls="none", mfc=BLUE, mec=BLUE, ms=4)]
-    frame_legend(ax_b.legend(hand, ["Instantaneous", "Temporal"], loc="lower right", fontsize=6.4, handletextpad=0.2, borderpad=0.3,
-                             borderaxespad=0.35, labelspacing=0.2))
-    sublabel(fig, [ax_a, ax_b], 0.02, ["(a) Instantaneous variant", "(b) Flight score per flight"], fontsize=7.6)
-    return fig
-
-
 FIGS = {"fig_isolation": fig_isolation, "fig_fingerprint": fig_fingerprint, "fig_online": fig_online,
-        "fig_episodes": fig_episodes, "fig_theory": fig_theory, "fig_ablation": fig_ablation, "fig_uavfd": fig_uavfd,
-        "fig_free_energy": fig_free_energy}
-FIGNUM = {"fig_theory": 3, "fig_isolation": 4, "fig_fingerprint": 5, "fig_online": 6, "fig_episodes": 7, "fig_free_energy": 8,
-          "fig_ablation": 9, "fig_uavfd": 10}
+        "fig_episodes": fig_episodes, "fig_theory": fig_theory, "fig_free_energy": fig_free_energy}
+FIGNUM = {"fig_theory": 3, "fig_isolation": 4, "fig_fingerprint": 5, "fig_online": 6, "fig_episodes": 7, "fig_free_energy": 8}
 
 if __name__ == "__main__":
     for name in sorted(FIGS, key=FIGNUM.get):

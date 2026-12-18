@@ -71,3 +71,5 @@ for var in ("instantaneous", "temporal"):
     t6 = fd["table6"][var]
     print(f"Table 6, {var}: accuracy {acc:.3f} (table {t6['accuracy']}), macro-F1 {np.mean(f1):.3f} (table {t6['macro_f1'][0]}),"
           f" presence F1 {2 * tp / (2 * tp + fp + fn):.3f} (table {t6['presence_f1'][0]}), AUROC {auc:.3f} (table {t6['auroc'][0]})")
+    print(f"  Section 5.7, {var}: flight scores of the intact flights {np.round(np.sort(neg), 2).tolist()},"
+          f" {int(np.sum(neg < 0.2))} of {len(neg)} below 0.2")
