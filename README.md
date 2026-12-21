@@ -4,7 +4,7 @@ Code of the manuscript
 
 > M. Ji, S. Liang, D. Zhao and L. Lin, "Interpretable online isolation of faults and disturbances in unmanned aerial vehicles via physics-grounded active inference," manuscript under review.
 
-The repository contains the closed-loop quadrotor benchmark, the assessor, every comparison method, the numerical checks of the theory and the plotting scripts. Every simulation figure of the manuscript (Figs. 3 to 9) is regenerated from scratch by the scripts listed under [Reproducing the manuscript](#reproducing-the-manuscript), and the scripts print the numbers that Sections 2 to 5 report. Everything runs on a CPU.
+The repository contains the closed-loop quadrotor benchmark, the assessor, every comparison method, the numerical checks of the theory and the plotting scripts. Every simulation figure of the manuscript (Figs. 3 to 8) is regenerated from scratch by the scripts listed under [Reproducing the manuscript](#reproducing-the-manuscript), and the scripts print the numbers that Sections 2 to 5 report. Everything runs on a CPU.
 
 ## Method in brief
 
@@ -28,7 +28,7 @@ A fault and an exogenous disturbance raise the same tracking residual but call f
 | `pgaif/theory.py` | Numerical checks of the theory, exact attribution, faithfulness of PG-AIF and of TreeSHAP, episodes of Fig. 7, accuracy and complexity of Fig. 8 |
 | `scripts/` | Pipeline `s01` to `s06` with `s03b`, run in order by `run_all.sh` |
 | `results/` | Summaries behind the figures and tables, as produced by the pipeline (`main_results.json`, `extra_results.json`, `theory.pkl`) |
-| `figures/` | `make_figures.py` (Figs. 3 to 9), `style.py`, `uavfd_results.json`, TikZ sources of Figs. 1 and 2 |
+| `figures/` | `make_figures.py` (Figs. 3 to 8), `style.py`, `uavfd_results.json`, TikZ sources of Figs. 1 and 2 |
 | `tests/` | Checks of Lemmas 1 to 3, Theorem 1, Corollary 1, Theorem 2 and the simulator |
 
 ## Installation
@@ -61,11 +61,11 @@ The episode pool (`data/pool.npz`, about 130 MB) and the per-frame posteriors ar
 | Manuscript | Script | Output |
 |---|---|---|
 | Section 2 (benchmark, Tables 1 to 4): 4,500 episodes, nominal RMS tracking errors, clearance to the background obstacles, losses of thrust and torque authority | `s01_make_pool.py` | `data/pool.npz`, printed values |
-| Sections 5.2 and 5.3: event macro-F1 with bootstrap intervals, recall and confusion of PG-AIF and the comparators under the three protocols; online alarm and isolation at the alarm; Table 6 (seed 0), Table 7 (PG-AIF rows), Figs. 4 and 6(a), (b), (d) | `s02_isolation_detection.py` | `results/main_results.json`, `data/post_*.npz` |
-| Section 5.5 and Fig. 9: knowledge ablation, sensitivity to the temperature and the pseudo-count, loss of a sensor; Section 5.3, Table 7 and Fig. 6(c): PG-AIF, its instantaneous variant, XGBoost with and without the Markov layer and CUSUM; Table 6: seed runs | `s03_ablation_withdrawal_online.py`, `s03b_seed_variants.py` | `results/extra_results.json` |
-| Sections 3.1 and 4.3, Fig. 3: initial belief, self-transitions, bounds of Theorem 1, detection recursion, memory time, least evidence rate, predicted delays, Bhattacharyya bounds with and without each sensor, isolation time; Section 3.2: share of the mixture term; Section 5.4 and Figs. 5, 7 and 8: class-conditional means, episodes, accuracy and complexity, faithfulness of PG-AIF and TreeSHAP | `s04_theory_checks.py` | `results/theory.pkl`, printed values |
+| Sections 5.2 and 5.3: event macro-F1 with bootstrap intervals, recall and confusion of PG-AIF and the comparators under the three protocols; online alarm and isolation at the alarm; Table 6 (seed 0), Table 7 (PG-AIF rows), Figs. 4 and 5 | `s02_isolation_detection.py` | `results/main_results.json`, `data/post_*.npz` |
+| Section 5.5 and Fig. 8: knowledge ablation, sensitivity to the temperature and the pseudo-count, loss of a sensor; Section 5.3 and Table 7: PG-AIF, its instantaneous variant, XGBoost with and without the Markov layer and CUSUM; Table 6: seed runs | `s03_ablation_withdrawal_online.py`, `s03b_seed_variants.py` | `results/extra_results.json` |
+| Sections 3.1 and 4.3, Fig. 3: initial belief, self-transitions, bounds of Theorem 1, detection recursion, memory time, least evidence rate, predicted delays, Bhattacharyya bounds with and without each sensor, isolation time; Section 3.2: share of the mixture term; Section 5.4 and Figs. 6 and 7: class-conditional means, episodes, accuracy and complexity, faithfulness of PG-AIF and TreeSHAP | `s04_theory_checks.py` | `results/theory.pkl`, printed values |
 | Section 3.1: temperature per protocol; Section 5.3: false-alarm onsets; Section 5.6: cost of one frame of Algorithm 1, Table 8 from the flight-level results | `s05_false_alarms_timing.py` | printed values |
-| Figs. 1 to 9 | `s06_figures.py` | `figures/pdf/` |
+| Figs. 1 to 8 | `s06_figures.py` | `figures/pdf/` |
 
 Every script prints the numbers of the sections it covers, so they can be compared with the manuscript line by line. The timing of Section 5.6 depends on the processor.
 

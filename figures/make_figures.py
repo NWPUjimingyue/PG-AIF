@@ -1,6 +1,6 @@
-"""Figs. 3 to 9 of the manuscript, drawn from results/ (written by scripts/02 to 04).
+"""Figs. 3 to 8 of the manuscript, drawn from results/ (written by scripts/02 to 04).
 
-Layout: every panel of a figure with two panels per row has the same size (style.PW x style.PH), every sub-label sits
+Layout: every panel of a figure with one or two panels per row has the same size (style.PW x style.PH), every sub-label sits
 at the same distance below its row, and each figure is centred on the text width.
 
 Style: boxed axes with inward ticks, no grid, saturated colours without green, black edges on filled marks and framed
@@ -10,7 +10,6 @@ consistency, actuator and actuation). PG-AIF is blue and the CUSUM comparator gr
 marker, hatch or line style, so each figure stays readable in greyscale.
 """
 import json
-import math
 import os
 import pickle
 import sys
@@ -19,7 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from style import plt, W2, PW, frame_legend, grid_figure, save  # noqa: E402  (sets the rcParams)
+from style import plt, WC, frame_legend, grid_figure, save  # noqa: E402  (sets the rcParams)
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.legend_handler import HandlerTuple  # noqa: E402
@@ -119,15 +118,11 @@ def above(ax, ncol, **kw):
 # ------------------------------------------------------------------ Fig. 4: isolation
 def fig_isolation():
     def draw(fig, axs):
-        ax_a, ax_b = axs[0]
-        im = heat(ax_a, np.array(mr["iid"]["models"]["PG-AIF"]["confusion"]), S, S)
-        ax_a.set_xlabel("Isolated state", labelpad=1); ax_a.set_ylabel("True state")
+        ax = axs[0][0]
         rowlab = [SHORT.get(m, m) for m in MODELS7]
-        heat(ax_b, np.array([100 * np.array(mr["magnitude"]["models"][m]["recall"]) for m in MODELS7]), rowlab, S)
-        ax_b.set_xlabel("True state", labelpad=1)
-        cbar(fig, ax_b, im, "Percentage (%)", [0, 25, 50, 75, 100])
-    return grid_figure(draw, 1, 2, [["(a) Confusion matrix of PG-AIF, IID split", "(b) Recall per state, held-out magnitude"]],
-                       L=0.72, gap=0.98)
+        heat(ax, np.array([100 * np.array(mr["magnitude"]["models"][m]["recall"]) for m in MODELS7]), rowlab, S)
+        ax.set_xlabel("True state", labelpad=1)
+    return grid_figure(draw, 1, 1, None, width=WC, L=0.86)
 
 
 # ------------------------------------------------------------------ Fig. 5: signatures and faithfulness
@@ -162,34 +157,8 @@ def fig_fingerprint():
     return grid_figure(draw, 1, 1, None, pw=5.86, ph=1.95, L=0.62)
 
 
-# ------------------------------------------------------------------ Fig. 8: the two terms of the free energy
-def fig_free_energy():
-    def draw(fig, axs):
-        ax_a, ax_b = axs[0]
-        tt = (np.arange(100) - 20) * DT; cc = th["acc_comp_curves"]
-        hs = []
-        for k in CURVES:
-            c, mk, ls = CLASS[k]
-            comp, acc = (np.asarray(v) for v in cc[k])
-            kw = dict(color=c, ls=ls, marker=mk, markevery=(4, 9), ms=2.9, mfc="w", mec=c, mew=0.9, lw=1.1)
-            hs.append(ax_a.plot(tt, acc, **kw)[0])
-            ax_b.plot(tt, comp, **kw)
-        for ax in (ax_a, ax_b):
-            ax.axvline(0, color="k", lw=0.8, ls=(0, (1.5, 1.5))); ax.set_xlim(-1, 4); ax.set_xlabel("Time from onset (s)")
-        ax_a.axhline(0, color="k", lw=0.5)
-        ya = max(np.max(np.asarray(cc[k][1])) for k in CURVES)
-        ax_a.set_ylim(-0.5, 1.12 * ya); ax_a.set_ylabel("Negative accuracy (nats)")
-        ax_b.set_yscale("log"); ax_b.set_ylim(1e-3, 8); ax_b.set_yticks([1e-2, 1e-1, 1]); ax_b.set_ylabel("Complexity (nats)")
-        return hs
-
-    def leg(fig, hs, anchor):
-        return fig.legend(hs, CURVES, loc="upper center", bbox_to_anchor=anchor, ncol=8, handlelength=2.2, columnspacing=1.0)
-    return grid_figure(draw, 1, 2, [["(a) Change of the negative accuracy", r"(b) Complexity $D_{\rm KL}(q_k\,\|\,m_k^{-})$"]],
-                       L=0.62, gap=0.82, legend=leg)
-
-
 # ------------------------------------------------------------------ Fig. 7: episodes
-EPI = [("Obstacle", "Obstacle"), ("GNSS drift", "GNSS drift"), ("Actuator", "Actuator"), ("Actuator as payload", "Actuator")]
+EPI = [("Obstacle", "Obstacle"), ("GNSS drift", "GNSS drift"), ("Actuator", "Actuator")]
 
 
 def fig_episodes():
@@ -197,14 +166,11 @@ def fig_episodes():
 
     def draw(fig, axs):
         for col, (key, short) in enumerate(EPI):
-            e = th["episodes"][key]; fail = key == "Actuator as payload"
-            cls = "Actuator" if key.startswith("Actuator") else key
+            e = th["episodes"][key]
             at, ab = axs[0][col], axs[1][col]
             at.plot(tk[s0:], e["pd"][s0:], color=BLACK, lw=1.2, ls="-", zorder=3)
-            at.plot(tk[s0:], e["qtrue"][s0:], color=CLASS[cls][0], lw=1.3, ls=(0, (3.2, 1.4)), zorder=4)
-            if fail:
-                at.plot(tk[s0:], e["qpay"][s0:], color=CLASS["Payload"][0], lw=1.3, ls=CLASS["Payload"][2], zorder=4)
-            blk = (e["block_pay"] - e["block"]) if fail else e["block"]
+            at.plot(tk[s0:], e["qtrue"][s0:], color=CLASS[key][0], lw=1.3, ls=(0, (3.2, 1.4)), zorder=4)
+            blk = e["block"]
             for b in "DSCA":
                 c, ls, _ = BLOCK[b]
                 ab.plot(tk[s0:], blk[s0:, "DSCA".index(b)], color=c, ls=ls, lw=0.95, zorder=3)
@@ -224,19 +190,16 @@ def fig_episodes():
 
     def leg(fig, out, anchor):
         qh = tuple(Line2D([], [], color=CLASS[k][0], lw=1.3, ls=(0, (3.2, 1.4))) for k in ("Obstacle", "GNSS drift", "Actuator"))
-        h1 = [Line2D([], [], color=BLACK, lw=1.2), qh, Line2D([], [], color=CLASS["Payload"][0], lw=1.3, ls=CLASS["Payload"][2]),
-              Line2D([], [], color=GRAY, lw=0.8, ls=(0, (4, 2)))]
+        h1 = [Line2D([], [], color=BLACK, lw=1.2), qh, Line2D([], [], color=GRAY, lw=0.8, ls=(0, (4, 2)))]
         h2 = [Line2D([], [], color=BLOCK[b][0], ls=BLOCK[b][1], lw=1.0) for b in "DSCA"]
-        labs = [r"Detection score $P_k^{\rm d}$", r"True-state posterior $q_k(c)$", r"Payload posterior $q_k(6)$",
-                "Intervention on/off"] + [BLOCK[b][2] for b in "DSCA"]
+        labs = [r"Detection score $P_k^{\rm d}$", r"True-state posterior $q_k(c)$", "Intervention on/off"] + \
+            [BLOCK[b][2] for b in "DSCA"]
         return fig.legend(h1 + h2, labs, loc="upper center", bbox_to_anchor=anchor, ncol=4, handlelength=2.0, columnspacing=1.2,
                           handler_map={tuple: HandlerTuple(ndivide=None, pad=0.1)})
     al = {k: th["episodes"][k]["alpha"] for k, _ in EPI}
-    top = [f"({'abcd'[i]}) {sh if k != 'Actuator as payload' else 'Actuator as payload'}, $\\alpha={al[k]:.2f}$"
-           for i, (k, sh) in enumerate(EPI)]
-    bot = [f"({'efg'[i]}) Block evidence, {sh.lower().replace('gnss', 'GNSS')}" for i, (k, sh) in enumerate(EPI[:3])]
-    bot.append("(h) Payload over actuator")
-    return grid_figure(draw, 2, 4, [top, bot], pw=1.52, ph=1.12, L=0.58, gap=0.17, legend=leg)
+    top = [f"({'abc'[i]}) {sh}, $\\alpha={al[k]:.2f}$" for i, (k, sh) in enumerate(EPI)]
+    bot = [f"({'def'[i]}) Block evidence, {sh.lower().replace('gnss', 'GNSS')}" for i, (k, sh) in enumerate(EPI)]
+    return grid_figure(draw, 2, 3, [top, bot], pw=2.08, ph=1.30, L=0.58, gap=0.17, legend=leg)
 
 
 # ------------------------------------------------------------------ Fig. 3: theory checks
@@ -303,10 +266,6 @@ def fig_theory():
 
 
 # ------------------------------------------------------------------ Fig. 6: online detection
-DET = [("PG-AIF", BLUE, "o"), ("PG-AIF instantaneous", SKY, "s"), ("XGBoost frame", GRAY, "^"), ("XGBoost + HMM", BLACK, "D"),
-       ("CUSUM", BROWN, "v")]
-
-
 def dot_rows(ax, ypos, labels):
     """Horizontal guide lines and category labels of a dot plot, first row on top."""
     for y in ypos:
@@ -317,7 +276,7 @@ def dot_rows(ax, ypos, labels):
 
 def fig_online():
     def draw(fig, axs):
-        (ax_a, ax_b), (ax_c, ax_d) = axs
+        ax_a, ax_b = axs[0]
         oc = mr["iid"]["models"]["PG-AIF"]["onset_curves"]; tt = (np.arange(100) - 20) * DT
         gam = mr["iid"]["models"]["PG-AIF"]["gamma"]
         for k in CLS:
@@ -331,93 +290,47 @@ def fig_online():
         ax_a.set_xlabel("Time from onset (s)"); ax_a.set_ylabel(r"Mean detection score $P_k^{\rm d}$")
         frame_legend(ax_a.legend(loc="lower right", borderaxespad=0.35, labelspacing=0.12, ncol=2, columnspacing=0.6,
                                  handlelength=1.8, handletextpad=0.3))
-        rows = [(pl, mr[p]["models"]["PG-AIF"]["detection"]) for p, pl in zip(PROT, PLAB)]
-        rows += [(c_, mr["iid"]["models"]["PG-AIF"]["detection_per_class"][c_]) for c_ in CLS]
-        ypos = np.r_[np.arange(3), np.arange(8) + 3.6]
-        MK = [("precision", NAVY, "o", "Precision"), ("recall", BLUE, "^", "Recall"), ("f1", "w", "s", "F1")]
-        for key, c, mk, lab in MK:
-            v = [100 * d[key] for _, d in rows]
-            ax_b.plot(v, ypos, mk, ms=3.6, mfc=c, mec="k" if c != "w" else BLUE, mew=0.8 if c != "w" else 1.1, ls="none",
-                      zorder=3, label=lab)
-        lo = min(100 * min(d[k] for _, d in rows for k in ("precision", "recall", "f1")), 90)
-        dot_rows(ax_b, ypos, [r for r, _ in rows])
-        ax_b.axhline(3.0, color="k", lw=0.6, ls=(0, (4, 2)))
-        ax_b.set_xlim(10 * np.floor((lo - 3) / 10), 100.8); ax_b.set_xlabel("Percentage (%)")
-        for yy, (_, d) in zip(ypos, rows):
-            ax_b.text(1.03, yy, f"{d['delay']:.2f}", transform=ax_b.get_yaxis_transform(), ha="left", va="center", fontsize=7)
-        ax_b.text(1.03, 1.02, "Delay (s)", transform=ax_b.transAxes, ha="left", va="bottom", fontsize=7)
-        frame_legend(ax_b.legend(loc="lower left", borderaxespad=0.35, handlelength=1.2))
-        for nm, c, mk in DET:
-            for p, fill in (("iid", True), ("magnitude", False)):
-                d = xr["online_" + p][nm]["detection"]
-                ax_c.plot(d["delay"], max(d["fa_per_h"], 0.3), mk, ms=4.6, mfc=c if fill else "w", mec="k" if fill else c,
-                          mew=0.6 if fill else 1.1, ls="none", zorder=3)
-        ax_c.set_yscale("log"); ax_c.set_xlabel("Mean first-detection delay (s)"); ax_c.set_ylabel("False alarms per hour")
-        hs = [Line2D([], [], marker=mk, ms=4.4, mfc=c, mec="k", mew=0.6, ls="none") for _, c, mk in DET]
-        hs += [Line2D([], [], marker="o", ms=4.4, mfc="0.4", mec="k", mew=0.6, ls="none"),
-               Line2D([], [], marker="o", ms=4.4, mfc="w", mec="0.4", mew=1.1, ls="none")]
-        ax_c.set_ylim(0.2, 2e5); ax_c.set_yticks([1, 10, 100, 1000, 1e4])
-        ax_c.text(0.03, 0.03, "zero false alarms at the lower edge", transform=ax_c.transAxes, ha="left", va="bottom", fontsize=7,
-                  color=GRAY)
-        frame_legend(ax_c.legend(hs, [SHORT.get(n, n) for n, _, _ in DET] + ["IID", "Held-out magnitude"], loc="upper right",
-                                 ncol=2, handletextpad=0.2, columnspacing=0.6))
         METH = [("PG-AIF", BLUE, "", None), ("PG-AIF instantaneous", BLUE, "////", "w"), ("XGBoost + HMM", GRAY, "", None)]
         bw = 0.26
         for k, (nm, c, h, fill) in enumerate(METH):
             ai = mr["iid"]["models"][nm]["alarm_isolation"] if nm.startswith("PG-AIF") else xr["online_iid"][nm]["alarm_isolation"]
             for j, c_ in enumerate(CLS):
-                hbar(ax_d, j + (k - 1) * bw, ai["correct_delay_class"][c_], bw, c, h, fill=fill)
-        ax_d.set_xticks(range(8)); ax_d.set_xticklabels(CLS, rotation=30, ha="right", rotation_mode="anchor")
-        ax_d.set_xlim(-0.6, 7.6); ax_d.tick_params(axis="x", top=False, length=0)
-        ax_d.set_ylabel("Correct isolation (s)")
-        frame_legend(ax_d.legend([bar_patch(BLUE, ""), bar_patch(BLUE, "////", "w"), bar_patch(GRAY, "")],
+                hbar(ax_b, j + (k - 1) * bw, ai["correct_delay_class"][c_], bw, c, h, fill=fill)
+        ax_b.set_xticks(range(8)); ax_b.set_xticklabels(CLS, rotation=30, ha="right", rotation_mode="anchor")
+        ax_b.set_xlim(-0.6, 7.6); ax_b.tick_params(axis="x", top=False, length=0)
+        ax_b.set_ylim(0, 2.6); ax_b.set_yticks([0, 0.5, 1.0, 1.5, 2.0]); ax_b.set_ylabel("Correct isolation (s)")
+        frame_legend(ax_b.legend([bar_patch(BLUE, ""), bar_patch(BLUE, "////", "w"), bar_patch(GRAY, "")],
                                  ["PG-AIF", "PG-AIF instant.", "XGBoost + HMM"], loc="upper left", handlelength=1.4))
-    return grid_figure(draw, 2, 2, [["(a) Mean detection score aligned on the onset", "(b) Alarm metrics per protocol and class"],
-                                    ["(c) False alarms and delay of five detectors", "(d) Time to the first correct isolation, IID"]],
-                       L=0.62, gap=1.0)
+    return grid_figure(draw, 1, 2, [["(a) Mean detection score aligned on the onset", "(b) Time to the first correct isolation"]],
+                       L=0.62, gap=0.85)
 
 
-# ------------------------------------------------------------------ Fig. 9: ablation and loss of a sensor
+# ------------------------------------------------------------------ Fig. 8: ablation
 ABL = ["Full PG-AIF", "One component", "Four components", "Full covariance in blocks", "No block structure", "Raw sensor channels",
        "Stationary prior", "Unit temperature", "Stationary prior, unit temperature"]
-ABL_LAB = {"Full PG-AIF": "PG-AIF", "Stationary prior, unit temperature": "Stationary prior, $T=1$",
-           "Unit temperature": "Markov prior, $T=1$"}
-SL = [("PG-AIF marginalized", BLUE, "", None), ("PG-AIF nominal fill", BLUE, "////", "w"), ("Random forest imputed", GRAY, "", None),
-      ("XGBoost imputed", BLACK, "\\\\\\\\", "w"), ("XGBoost sensor dropout", BROWN, "", None)]
+ABL_LAB = {"Full PG-AIF": "PG-AIF", "Full covariance in blocks": "Full block covariance", "Raw sensor channels": "Raw channels",
+           "Stationary prior, unit temperature": "Stationary prior, $T=1$", "Unit temperature": "Markov prior, $T=1$"}
 
 
 def fig_ablation():
     def draw(fig, axs):
-        ax_a, ax_b = axs[0]
+        ax = axs[0][0]
         y = np.arange(len(ABL))
         vi = np.array([100 * xr["ablation_iid"][a]["macro_f1"] for a in ABL])
         vm = np.array([100 * xr["ablation_magnitude"][a]["macro_f1"] for a in ABL])
-        dot_rows(ax_a, y, [ABL_LAB.get(a, a) for a in ABL])
+        dot_rows(ax, y, [ABL_LAB.get(a, a) for a in ABL])
         for yy, a_, b_ in zip(y, vi, vm):
-            ax_a.plot([a_, b_], [yy, yy], color=BLUE, lw=0.8, zorder=2)
-        ax_a.plot(vi, y, "o", ms=4.4, mfc=BLUE, mec="k", mew=0.6, ls="none", zorder=3, label="IID")
-        ax_a.plot(vm, y, "o", ms=4.4, mfc="w", mec=BLUE, mew=1.1, ls="none", zorder=3, label="Held-out magnitude")
-        ax_a.set_xlim(50, 101.5); ax_a.set_xlabel("Event macro-F1 (%)")
-        frame_legend(ax_a.legend(loc="lower left", borderaxespad=0.35, handletextpad=0.3))
-        sens = ["none", "GNSS", "Accelerometer", "Gyroscope", "Barometer"]; slab = ["All sensors", "GNSS", "Accel.", "Gyro", "Barometer"]
-        bw = 0.16
-        for k, (nm, c, h, fill) in enumerate(SL):
-            for j, sname in enumerate(sens):
-                hbar(ax_b, j + (k - 2) * bw, 100 * xr["sensor_loss"][sname][nm], bw, c, h, fill=fill)
-        ax_b.set_xticks(range(len(sens))); ax_b.set_xticklabels(slab); ax_b.tick_params(axis="x", top=False, length=0)
-        ax_b.set_xlim(-0.55, len(sens) - 0.45); ax_b.set_ylim(0, 140); ax_b.set_yticks([0, 20, 40, 60, 80, 100])
-        ax_b.set_ylabel("Event macro-F1 (%)")
-        frame_legend(ax_b.legend([bar_patch(c, h, fill) if fill else bar_patch(c, h) for _, c, h, fill in SL],
-                                 ["PG-AIF, marginalized", "PG-AIF, nominal fill", "Random forest, imputed", "XGBoost, imputed",
-                                  "XGBoost, sensor dropout"], loc="upper center", ncol=2, handlelength=1.3, columnspacing=0.8,
-                                 borderaxespad=0.3))
-    return grid_figure(draw, 1, 2, [["(a) Ablation of the physical knowledge", "(b) Loss of a sensor, IID split"]], L=1.25, gap=0.62)
+            ax.plot([a_, b_], [yy, yy], color=BLUE, lw=0.8, zorder=2)
+        ax.plot(vi, y, "o", ms=4.4, mfc=BLUE, mec="k", mew=0.6, ls="none", zorder=3, label="IID")
+        ax.plot(vm, y, "o", ms=4.4, mfc="w", mec=BLUE, mew=1.1, ls="none", zorder=3, label="Held-out magnitude")
+        ax.set_xlim(50, 101.5); ax.set_xlabel("Event macro-F1 (%)")
+        frame_legend(ax.legend(loc="lower left", borderaxespad=0.35, handletextpad=0.3))
+    return grid_figure(draw, 1, 1, None, width=WC, L=1.05)
 
 
 FIGS = {"fig_isolation": fig_isolation, "fig_fingerprint": fig_fingerprint, "fig_online": fig_online,
-        "fig_episodes": fig_episodes, "fig_theory": fig_theory, "fig_free_energy": fig_free_energy, "fig_ablation": fig_ablation}
-FIGNUM = {"fig_theory": 3, "fig_isolation": 4, "fig_online": 5, "fig_fingerprint": 6, "fig_episodes": 7, "fig_free_energy": 8,
-          "fig_ablation": 9}
+        "fig_episodes": fig_episodes, "fig_theory": fig_theory, "fig_ablation": fig_ablation}
+FIGNUM = {"fig_theory": 3, "fig_isolation": 4, "fig_online": 5, "fig_fingerprint": 6, "fig_episodes": 7, "fig_ablation": 8}
 
 if __name__ == "__main__":
     for name in sorted(FIGS, key=FIGNUM.get):

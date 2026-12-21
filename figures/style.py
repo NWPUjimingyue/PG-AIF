@@ -30,7 +30,7 @@ plt.rcParams.update({
     "image.interpolation": "nearest", "axes.spines.top": True, "axes.spines.right": True,
     "axes.titlelocation": "center"})
 
-PW, PH = 2.50, 1.65   # size of one panel in every result figure with two panels per row (in)
+PW, PH = 2.35, 1.60   # size of one panel in every result figure with one or two panels per row (in)
 SUB_FS = 8            # sub-label "(a) ..." below each panel
 
 OUT = os.environ.get("PGAIF_FIGURES", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pdf"))
