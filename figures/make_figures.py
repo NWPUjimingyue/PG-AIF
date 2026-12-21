@@ -199,7 +199,7 @@ def fig_episodes():
     al = {k: th["episodes"][k]["alpha"] for k, _ in EPI}
     top = [f"({'abc'[i]}) {sh}, $\\alpha={al[k]:.2f}$" for i, (k, sh) in enumerate(EPI)]
     bot = [f"({'def'[i]}) Block evidence, {sh.lower().replace('gnss', 'GNSS')}" for i, (k, sh) in enumerate(EPI)]
-    return grid_figure(draw, 2, 3, [top, bot], pw=2.08, ph=1.30, L=0.58, gap=0.17, legend=leg)
+    return grid_figure(draw, 2, 3, [top, bot], pw=2.08, ph=1.16, L=0.58, gap=0.17, legend=leg)
 
 
 # ------------------------------------------------------------------ Fig. 3: theory checks
