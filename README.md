@@ -2,7 +2,7 @@
 
 Code of the manuscript
 
-> D. Zhao, M. Ji and L. Lin, "Interpretable online isolation of faults and disturbances in unmanned aerial vehicles via physics-grounded active inference," manuscript under review.
+> M. Ji, D. Zhao and L. Lin, "Interpretable online isolation of faults and disturbances in unmanned aerial vehicles via physics-grounded active inference," manuscript under review.
 
 The repository contains the closed-loop quadrotor benchmark, the assessor, every comparison method, the numerical checks of the theory and the plotting scripts. Every simulation figure of the manuscript (Figs. 3 to 8) is regenerated from scratch by the scripts listed under [Reproducing the manuscript](#reproducing-the-manuscript), and the scripts print the numbers that Sections 2 to 5 report. Everything runs on a CPU.
 

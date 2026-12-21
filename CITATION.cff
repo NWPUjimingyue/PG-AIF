@@ -2,10 +2,10 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the manuscript below."
 title: "PG-AIF: physics-grounded active inference for interpretable online isolation of UAV faults and disturbances"
 authors:
-  - family-names: Zhao
-    given-names: Dan
   - family-names: Ji
     given-names: Mingyue
+  - family-names: Zhao
+    given-names: Dan
   - family-names: Lin
     given-names: Lin
 license: MIT
@@ -13,10 +13,10 @@ preferred-citation:
   type: article
   title: "Interpretable online isolation of faults and disturbances in unmanned aerial vehicles via physics-grounded active inference"
   authors:
-    - family-names: Zhao
-      given-names: Dan
     - family-names: Ji
       given-names: Mingyue
+    - family-names: Zhao
+      given-names: Dan
     - family-names: Lin
       given-names: Lin
   year: 2026
