@@ -1,4 +1,4 @@
-"""Figs. 3 to 8 of the manuscript, drawn from results/ (written by scripts/02 to 04).
+"""Figs. 3 to 8 of the manuscript and the data panels of Fig. 1, drawn from results/ (written by scripts/02 to 04).
 
 Layout: every panel of a figure with one or two panels per row has the same size (style.PW x style.PH), every sub-label sits
 at the same distance below its row, and each figure is centred on the text width.
@@ -328,11 +328,63 @@ def fig_ablation():
     return grid_figure(draw, 1, 1, None, width=WC, L=1.05)
 
 
+# ------------------------------------------------------------------ Fig. 1: data panels of the framework
+F1 = [("D", BLUE, "-", 2, r"$e_a$"), ("S", ORANGE, "--", 4, r"$d_{\min}$"), ("C", GOLD, "-.", 9, r"$r_h$"),
+      ("A", PURPLE, ":", 13, r"$r_{\rm cmd}$")]
+
+
+def fig1_panels(out=os.path.join(HERE, "tikz")):
+    """Evidence and outputs of the obstacle episode of Fig. 7, drawn for the framework diagram (Fig. 1)."""
+    e = th["episodes"]["Obstacle"]
+    pool = np.load(os.path.join(os.path.dirname(HERE), "data", "pool.npz"))
+    n = int(np.flatnonzero((pool["m_state"] == 2) & (pool["m_k_on"] == e["k_on"]) & (pool["m_k_off"] == e["k_off"])
+                           & (pool["m_mission"] == e["mission"]) & (np.abs(pool["m_alpha"] - e["alpha"]) < 1e-9))[0])
+    E = pool["E"][n]; tk = np.arange(E.shape[0]) * DT; s0 = 10; ton, toff = e["k_on"] * DT, e["k_off"] * DT
+    pre = slice(s0, e["k_on"])
+    # evidence: one channel per block, standardized by its own frames before the onset
+    fig = plt.figure(figsize=(3.30 / 2.54, 3.50 / 2.54))
+    for i, (b, c, ls, ch, lab) in enumerate(F1):
+        ax = fig.add_axes([0.27, 0.81 - 0.185 * i, 0.66, 0.15])
+        x = (E[:, ch] - E[pre, ch].mean()) / (E[pre, ch].std() + 1e-9)
+        ax.plot(tk[s0:], x[s0:], color=c, ls=ls, lw=0.9)
+        for xb in (ton, toff):
+            ax.axvline(xb, color=GRAY, lw=0.6, ls=(0, (3, 2)))
+        ax.set_xlim(0.5, 15); ax.set_yticks([])
+        for sp in ("top", "right", "left") if i == 3 else ("top", "right", "left", "bottom"):
+            ax.spines[sp].set_visible(False)
+        ax.tick_params(axis="x", which="both", top=False, bottom=(i == 3), length=2, labelsize=6.5, labelbottom=(i == 3))
+        ax.set_xticks([0, 5, 10, 15])
+        ax.text(-0.05, 0.5, f"{b}  {lab}", transform=ax.transAxes, ha="right", va="center", fontsize=7)
+    ax.set_xlabel("Time (s)", fontsize=7, labelpad=1)
+    fig.savefig(os.path.join(out, "fig1_evidence.pdf"), metadata={"CreationDate": None, "ModDate": None}); plt.close(fig)
+    # outputs: detection score and posterior of the true state, block evidence at the alarm
+    ka = int(np.argmax(e["pd"] >= th["gamma"]))
+    fig = plt.figure(figsize=(4.20 / 2.54, 3.50 / 2.54))
+    ax = fig.add_axes([0.19, 0.66, 0.76, 0.30])
+    ax.plot(tk[s0:], e["pd"][s0:], color=BLACK, lw=1.0)
+    ax.plot(tk[s0:], e["qtrue"][s0:], color=ORANGE, lw=1.0, ls=(0, (3.2, 1.4)))
+    ax.axhline(th["gamma"], color=GRAY, lw=0.6, ls=(0, (3, 2)))
+    ax.set_xlim(0.5, 15); ax.set_ylim(-0.05, 1.08); ax.set_yticks([0, 1]); ax.set_xticks([0, 5, 10, 15])
+    ax.tick_params(labelsize=6.5, length=2); ax.set_xlabel("Time (s)", fontsize=7, labelpad=1)
+    ax.set_ylabel(r"$P_k^{\rm d}$, $q_k(c)$", fontsize=7, labelpad=1)
+    ax.text(1.0, th["gamma"] + 0.04, r"$\gamma$", fontsize=7, ha="left", va="bottom")
+    ax = fig.add_axes([0.19, 0.20, 0.76, 0.26])
+    v = e["block"][ka]
+    for i, (b, c, ls, ch, lab) in enumerate(F1):
+        ax.barh(i, v[i], color=c, edgecolor="k", lw=0.4, height=0.62)
+    ax.set_yticks(range(4)); ax.set_yticklabels([b for b, *_ in F1]); ax.invert_yaxis()
+    ax.set_xlim(-2, 1.15 * max(v)); ax.axvline(0, color="k", lw=0.5)
+    ax.tick_params(labelsize=6.5, length=2, left=False, right=False)
+    ax.set_xlabel(r"$\varepsilon_k^b(c)$ at the alarm (nats)", fontsize=7, labelpad=1)
+    fig.savefig(os.path.join(out, "fig1_outputs.pdf"), metadata={"CreationDate": None, "ModDate": None}); plt.close(fig)
+
+
 FIGS = {"fig_isolation": fig_isolation, "fig_fingerprint": fig_fingerprint, "fig_online": fig_online,
         "fig_episodes": fig_episodes, "fig_theory": fig_theory, "fig_ablation": fig_ablation}
 FIGNUM = {"fig_theory": 3, "fig_isolation": 4, "fig_online": 5, "fig_fingerprint": 6, "fig_episodes": 7, "fig_ablation": 8}
 
 if __name__ == "__main__":
+    fig1_panels()
     for name in sorted(FIGS, key=FIGNUM.get):
         f = FIGS[name](); path = save(f, name); plt.close(f)
         print(f"Fig. {FIGNUM[name]}: {path}")

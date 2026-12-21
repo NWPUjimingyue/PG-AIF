@@ -3,167 +3,64 @@
 \usepackage{txfonts}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathreplacing}
+\usetikzlibrary{arrows.meta}
 \definecolor{cB}{HTML}{0072BD}
 \definecolor{cO}{HTML}{D95319}
-\definecolor{cG}{HTML}{B8860B}
-\definecolor{cP}{HTML}{7E2F8E}
-\definecolor{cN}{HTML}{123E73}
 \definecolor{cK}{HTML}{1A1A1A}
-\definecolor{cR}{HTML}{6B6B6B}
-% tints at 40 % of the line colours
-\definecolor{tB}{HTML}{99C7E5}
-\definecolor{tO}{HTML}{F0BAA3}
-\definecolor{tG}{HTML}{E3CF9D}
-\definecolor{tP}{HTML}{CBACD2}
-\definecolor{tN}{HTML}{A0B2C7}
-\definecolor{tK}{HTML}{C8C8C8}
-\newcommand{\group}[6]{% x0, y0, x1, y1, header tint, title
-  \fill[#5] (#1,#4-0.42) rectangle (#3,#4);
-  \draw[cK,line width=0.6pt] (#1,#2) rectangle (#3,#4);
-  \draw[cK,line width=0.6pt] (#1,#4-0.42) -- (#3,#4-0.42);
-  \node[anchor=west,inner sep=0pt,font=\fontsize{7.6}{9}\selectfont\bfseries] at (#1+0.12,#4-0.21) {#6};}
 \begin{document}
 \fontsize{7}{8.4}\selectfont
-\hyphenpenalty=10000\exhyphenpenalty=10000
 \begin{tikzpicture}[x=1cm,y=1cm,
   arr/.style={-{Stealth[length=3.4pt,width=2.9pt]},line width=0.65pt,draw=cK},
   oarr/.style={-{Stealth[length=3.6pt,width=3.1pt]},line width=0.9pt,draw=cO},
-  box/.style={draw=cK,line width=0.7pt,fill=white,align=center,inner sep=2pt},
-  tag/.style={draw=cO,line width=0.8pt,fill=tO,align=center,inner sep=1.5pt,minimum height=0.62cm},
-  mod/.style={draw=cB,line width=0.9pt,fill=white},
-  card/.style={draw=cK,line width=0.6pt,fill=white},
-  lab/.style={font=\fontsize{6.6}{7.6}\selectfont,inner sep=1.2pt},
-  ctitle/.style={anchor=north,inner sep=0pt,font=\fontsize{7}{8.4}\selectfont\bfseries},
-  capt/.style={anchor=base,inner sep=0pt,font=\fontsize{6.6}{7.6}\selectfont},
-  seg/.style={draw=cK,line width=0.5pt,text=white,font=\fontsize{6.4}{7}\selectfont\bfseries,inner sep=0pt},
+  box/.style={draw=cK,line width=0.7pt,fill=white,align=center,inner sep=2pt,minimum height=0.85cm},
+  lab/.style={font=\fontsize{6.8}{7.8}\selectfont,inner sep=1pt},
+  stage/.style={anchor=base west,inner sep=0pt,font=\fontsize{7.6}{9}\selectfont\bfseries},
+  res/.style={anchor=base,inner sep=0pt,font=\fontsize{6.8}{7.8}\selectfont},
 ]
-% ================================================================ A: closed loop under interventions
-\group{0}{2.75}{6.85}{6.45}{tO}{Closed-loop flight under physical interventions}
-\node[box,minimum width=1.10cm,minimum height=0.62cm] (ref) at (1.000,5.33) {reference\\[-1pt] trajectory};
-\node[tag,minimum width=1.25cm] (t1) at (2.525,5.33) {thrust and\\[-1pt] torque loss};
-\node[tag,minimum width=1.50cm] (t2) at (4.250,5.33) {wind, obstacle,\\[-1pt] payload};
-\node[tag,minimum width=1.30cm] (t3) at (6.000,5.33) {noise, bias,\\[-1pt] GNSS drift};
-\node[box,minimum width=1.10cm,minimum height=0.85cm] (ctrl) at (1.000,4.02) {Controller};
-\node[box,minimum width=1.25cm,minimum height=0.85cm] (act)  at (2.525,4.02) {Actuators};
-\node[box,minimum width=1.50cm,minimum height=0.85cm] (dyn)  at (4.250,4.02) {};
-\node at (4.25,4.18) {\includegraphics[width=0.46cm]{icon_quad.pdf}};
-\node[inner sep=0pt] at (4.25,3.75) {Quadrotor};
-\node[box,minimum width=1.30cm,minimum height=0.85cm] (sen)  at (6.000,4.02) {Sensors\\[-1pt] GNSS, IMU};
-\draw[arr] (ref.south) -- (ctrl.north);
-\foreach \n/\b in {t1/act,t2/dyn,t3/sen}{\draw[oarr] (\n.south) -- (\b.north);}
+% ------------------------------------------------------------ stage titles
+\node[stage] at (0.10,5.05) {Closed-loop flight};
+\node[stage] at (6.20,5.05) {Evidence map};
+\node[stage] at (10.05,5.05) {PG-AIF assessor};
+\node[stage] at (13.95,5.05) {Outputs};
+% ------------------------------------------------------------ closed loop under interventions
+\node[lab,align=center] at (0.600,4.42) {reference\\ trajectory};
+\node[lab,align=center] at (2.025,4.42) {thrust and\\ torque loss};
+\node[lab,align=center] at (3.625,4.42) {wind, obstacle,\\ payload};
+\node[lab,align=center] at (5.200,4.42) {noise, bias,\\ GNSS drift};
+\node[box,minimum width=1.00cm] (ctrl) at (0.600,2.925) {Controller};
+\node[box,minimum width=1.15cm] (act)  at (2.025,2.925) {Actuators};
+\node[box,minimum width=1.35cm] (dyn)  at (3.625,2.925) {};
+\node at (3.625,3.09) {\includegraphics[width=0.46cm]{icon_quad.pdf}};
+\node[inner sep=0pt] at (3.625,2.66) {Quadrotor};
+\node[box,minimum width=1.10cm] (sen)  at (5.200,2.925) {Sensors};
+\draw[arr] (0.600,4.02) -- (ctrl.north);
+\foreach \x/\b in {2.025/act,3.625/dyn,5.200/sen}{\draw[oarr] (\x,4.02) -- (\b.north);}
 \draw[arr] (ctrl) -- node[lab,above] {$\mathbf u_k$} (act);
 \draw[arr] (act) -- (dyn);
 \draw[arr] (dyn) -- node[lab,above] {$\mathbf x_k$} (sen);
-\draw[arr] (sen.south) -- (6.0,3.2) -- node[lab,above,pos=0.5] {$\mathbf y_k$} (1.0,3.2) -- (ctrl.south);
-\node[lab] at (3.425,2.94) {nine operating states, labels fixed before each flight};
-% ================================================================ B: evidence map
-\group{7.05}{2.75}{9.85}{6.45}{tK}{Evidence map}
-\foreach \y/\c/\t/\b/\s in {5.53/cB/tB/D/{dynamics and\\[-1pt] tracking}, 4.86/cO/tO/S/{geometric\\[-1pt] safety},
-                            4.19/cG/tG/C/{sensing\\[-1pt] consistency}, 3.52/cP/tP/A/{actuation\\[-1pt] response}}{
-  \fill[\t] (7.94,\y-0.275) rectangle (9.62,\y+0.275);
-  \fill[\c] (7.46,\y-0.275) rectangle (7.94,\y+0.275);
-  \draw[cK,line width=0.7pt] (7.46,\y-0.275) rectangle (9.62,\y+0.275);
-  \draw[cK,line width=0.7pt] (7.94,\y-0.275) -- (7.94,\y+0.275);
-  \node[text=white,font=\fontsize{8}{9}\selectfont\bfseries] at (7.70,\y) {\b};
-  \node[anchor=west,align=left,inner sep=0pt,font=\fontsize{6.8}{7.6}\selectfont] at (8.01,\y) {\s};
-}
-\draw[line width=0.65pt] (sen.east) -- (7.26,4.02);
-\draw[line width=0.65pt] (7.26,3.52) -- (7.26,5.53);
-\foreach \y in {5.53,4.86,4.19,3.52}{\draw[arr] (7.26,\y) -- (7.46,\y); \draw[line width=0.65pt] (9.62,\y) -- (9.74,\y);}
-\draw[line width=0.65pt] (9.74,3.05) -- (9.74,5.53);
-\node[lab] at (8.54,2.98) {16 standardized channels};
-% ================================================================ C: assessor
-\group{10.05}{2.75}{18.3}{6.45}{tB}{PG-AIF assessor}
-% generative model
-\draw[mod] (10.28,3.35) rectangle (12.73,5.80);
-\node[anchor=north west,inner sep=0pt] at (10.36,5.72) {\includegraphics[width=0.62cm]{icon_brain.pdf}};
-\node[anchor=north west,align=left,inner sep=0pt,font=\bfseries] at (11.06,5.66) {Generative\\[-1pt] model};
-\node[anchor=north west,align=left,inner sep=0pt,font=\fontsize{6.8}{7.6}\selectfont] at (10.40,5.00) {Markov prior\\[2pt]
-  block-structured\\ mixture emission\\[2pt] temperature from\\ correlation time};
-% exact recursion
-\draw[mod] (13.03,3.35) rectangle (15.28,5.80);
-\node[anchor=north west,align=left,inner sep=0pt,font=\bfseries] at (13.13,5.66) {Exact free-energy\\[-1pt] recursion};
-\draw[cB,line width=0.8pt,-{Stealth[length=2.8pt,width=2.6pt]}] (14.62,5.11) arc[start angle=-60,end angle=230,radius=0.14];
-\node[anchor=north west,align=left,inner sep=0pt,font=\fontsize{6.8}{7.6}\selectfont] at (13.15,5.00) {transition message\\[2pt]
-  evidence message\\[2pt] belief, free energy\\[2pt] lost channels\\ marginalized};
-% outputs
-\draw[mod] (15.58,3.35) rectangle (18.08,5.80);
-\node[anchor=north west,inner sep=0pt,font=\bfseries] at (15.68,5.66) {Outputs per frame};
-\foreach \h [count=\i] in {0.05,0.08,0.03,0.10,0.04,0.58,0.13,0.04,0.02}{
-  \pgfmathsetmacro{\xx}{15.90+0.215*(\i-1)}
-  \ifnum\i=6 \fill[cP] (\xx,4.62) rectangle ++(0.15,\h); \else \fill[cR] (\xx,4.62) rectangle ++(0.15,\h); \fi
-  \draw[cK,line width=0.3pt] (\xx,4.62) rectangle ++(0.15,\h);}
-\draw[cK,line width=0.5pt] (15.80,4.62) -- (17.86,4.62);
-\node[lab,anchor=west] at (17.15,5.05) {$q_k$};
-\node[anchor=north west,align=left,inner sep=0pt,font=\fontsize{6.8}{7.6}\selectfont] at (15.68,4.48) {isolated condition $\hat c_k$\\[2pt]
-  detection score $P_k^{\rm d}$\\[2pt] alarm when $P_k^{\rm d}\ge\gamma$};
-\draw[arr] (12.73,4.57) -- (13.03,4.57);
-\draw[arr] (15.28,4.57) -- (15.58,4.57);
-\draw[arr] (9.74,3.05) -- (14.155,3.05) -- (14.155,3.35);
-\node[lab,below] at (11.57,3.05) {evidence $\tilde{\mathbf e}_k$};
-\draw[arr] (16.83,3.35) -- (16.83,2.45);
-% ================================================================ D: analysis of the fitted model
-\group{0}{0}{18.3}{2.45}{tN}{Analysis of the fitted model}
-\foreach \i in {0,...,4}{\draw[card] (0.15+3.64*\i,0.13) rectangle ++(3.44,1.77);}
-% 1 exact attribution
-\begin{scope}[shift={(0.15,0)}]
-\node[ctitle] at (1.72,1.80) {Exact attribution};
-\def\xa{0.32}
-\foreach \w/\c/\l in {0.74/cB/D,0.42/cO/S,0.32/cG/C,0.74/cP/A,0.28/cR/$\pi$,0.50/cN/prior}{
-  \node[seg,fill=\c,minimum width=\w cm,minimum height=0.34cm,anchor=west] at (\xa,1.10) {\l};
-  \pgfmathsetmacro{\xa}{\xa+\w}\xdef\xa{\xa}}
-\draw[decorate,decoration={brace,mirror,amplitude=2.5pt},line width=0.5pt] (0.32,0.88) -- (2.54,0.88);
-\node[lab] at (1.43,0.68) {block evidence};
-\node[capt] at (1.72,0.27) {splits every change of belief};
-\end{scope}
-% 2 bound on the prior gain
-\begin{scope}[shift={(3.79,0)}]
-\node[ctitle] at (1.72,1.80) {Bound on the prior gain};
-\draw[cR,line width=0.4pt] (0.78,1.01) -- (3.15,1.01);
-\draw[cK,line width=0.7pt,dash pattern=on 2.5pt off 1.5pt] (0.78,1.40) -- (3.15,1.40);
-\draw[cK,line width=0.7pt,dash pattern=on 2.5pt off 1.5pt] (0.78,0.62) -- (3.15,0.62);
-\node[lab,anchor=east] at (0.76,1.40) {$\kappa_{c0}$};
-\node[lab,anchor=east] at (0.76,0.62) {$-\kappa_{0c}$};
-\draw[cB,line width=0.9pt] plot[smooth,domain=0.80:3.12,samples=40] (\x,{1.01+0.36*(1-exp(-2.2*(\x-0.8)))*(0.86+0.14*sin(900*\x))});
-\node[capt] at (1.72,0.27) {set by the transition matrix};
-\end{scope}
-% 3 alarm delay
-\begin{scope}[shift={(7.43,0)}]
-\node[ctitle] at (1.72,1.80) {Alarm delay};
-\draw[cK,line width=0.5pt] (0.35,0.62) -- (3.12,0.62);
-\draw[cK,line width=0.7pt,dash pattern=on 2.5pt off 1.5pt] (0.35,1.03) -- (3.12,1.03);
-\node[lab,anchor=west] at (3.12,1.03) {$\gamma$};
-\draw[cR,line width=0.6pt,dash pattern=on 1.2pt off 1.2pt] (1.05,0.62) -- (1.05,1.48);
-\draw[cK,line width=0.9pt] plot[domain=0.35:3.12,samples=60] (\x,{0.64+0.80/(1+exp(-6.5*(\x-1.75)))});
-\draw[{Stealth[length=2.6pt,width=2.4pt]}-{Stealth[length=2.6pt,width=2.4pt]},line width=0.5pt] (1.05,1.27) -- (1.75,1.27);
-\node[lab,anchor=south] at (1.40,1.27) {delay};
-\node[capt] at (1.72,0.27) {least evidence rate and delay};
-\end{scope}
-% 4 confusable conditions
-\begin{scope}[shift={(11.07,0)}]
-\node[ctitle] at (1.72,1.80) {Confusable conditions};
-\fill[pattern=north east lines,pattern color=cR] plot[domain=0.45:3.0,samples=80]
-  (\x,{0.62+0.78*min(exp(-(\x-1.38)^2/(2*0.32^2)),exp(-(\x-2.08)^2/(2*0.32^2)))}) -- cycle;
-\draw[cK,line width=0.5pt] (0.40,0.62) -- (3.05,0.62);
-\draw[cB,line width=0.9pt] plot[domain=0.40:3.05,samples=80] (\x,{0.62+0.78*exp(-(\x-1.38)^2/(2*0.32^2))});
-\draw[cP,line width=0.9pt,dash pattern=on 3pt off 1.2pt] plot[domain=0.40:3.05,samples=80] (\x,{0.62+0.78*exp(-(\x-2.08)^2/(2*0.32^2))});
-\node[lab,fill=white,inner sep=0.6pt] at (1.73,0.80) {BC};
-\node[capt] at (1.72,0.27) {ranked by the BC bound};
-\end{scope}
-% 5 loss of a sensor
-\begin{scope}[shift={(14.71,0)}]
-\node[ctitle] at (1.72,1.80) {Loss of a sensor};
-\foreach \c/\t/\b [count=\j from 0] in {cB/tB/D,cO/tO/S,cG/tG/C,cP/tP/A}{
-  \node[lab,font=\fontsize{6.4}{7}\selectfont\bfseries] at (0.62+0.36*\j,1.44) {\b};
-  \foreach \r in {0,...,3}{\fill[\t] (0.48+0.36*\j,0.66+0.17*\r) rectangle ++(0.28,0.13);}}
-% GNSS channels 0,1 (D), 4 to 7 (S), 8 to 10 (C)
-\foreach \j/\r in {0/3,0/2,1/3,1/2,1/1,1/0,2/3,2/2,2/1}{
-  \fill[cR] (0.48+0.36*\j,0.66+0.17*\r) rectangle ++(0.28,0.13);
-  \draw[white,line width=0.5pt] (0.50+0.36*\j,0.675+0.17*\r) -- ++(0.24,0.10) (0.50+0.36*\j,0.775+0.17*\r) -- ++(0.24,-0.10);}
-\draw[arr] (1.98,1.04) -- (2.30,1.04);
-\node[anchor=west,align=left,inner sep=0pt,font=\fontsize{6.6}{7.6}\selectfont] at (2.36,1.04) {channels\\[-1pt] integrated\\[-1pt] out};
-\node[capt] at (1.72,0.27) {no retraining, no imputation};
-\end{scope}
+\draw[arr] (sen.south) -- (5.2,2.05) -- node[lab,above] {$\mathbf y_k$} (0.6,2.05) -- (ctrl.south);
+\node[res] at (2.90,0.90) {nine operating states,};
+\node[res] at (2.90,0.58) {interventions fixed before each flight};
+% ------------------------------------------------------------ evidence map (obstacle episode of Fig. 7)
+\node[anchor=south west,inner sep=0pt] (ev) at (6.20,1.30) {\includegraphics[width=3.40cm]{fig1_evidence.pdf}};
+\draw[arr] (sen.east) -- (6.62,2.925);
+\node[res] at (7.90,0.90) {\textbf{Lemma 1}\, exact withdrawal};
+\node[res] at (7.90,0.58) {of a lost sensor};
+% ------------------------------------------------------------ assessor
+\draw[cB,line width=1.0pt] (10.05,1.30) rectangle (13.45,4.80);
+\node at (11.75,4.10) {\includegraphics[width=0.95cm]{icon_brain.pdf}};
+\node[align=center,inner sep=0pt] at (11.75,2.58) {Markov prior over\\ the nine states\\[3pt] block-structured\\ mixture emission\\[3pt]
+  exact free-energy\\ recursion};
+\draw[arr] (9.62,3.05) -- (10.05,3.05);
+\node[res] at (11.75,0.90) {\textbf{Theorem 1}\, bounded prior gain};
+\node[res] at (11.75,0.58) {\textbf{Theorem 2}\, ranking of confusions};
+% ------------------------------------------------------------ outputs (same episode)
+\node[anchor=south west,inner sep=0pt] at (13.95,1.30) {\includegraphics[width=4.20cm]{fig1_outputs.pdf}};
+\draw[line width=0.65pt] (13.45,3.05) -- (13.72,3.05);
+\draw[line width=0.65pt] (13.72,2.45) -- (13.72,4.13);
+\draw[arr] (13.72,4.13) -- (14.02,4.13);
+\draw[arr] (13.72,2.45) -- (14.02,2.45);
+\node[res] at (16.05,0.90) {\textbf{Corollary 1}\, predicted alarm delay};
+\node[res] at (16.05,0.58) {\textbf{Lemma 3}\, exact attribution};
 \end{tikzpicture}
 \end{document}
