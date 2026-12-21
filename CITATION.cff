@@ -4,6 +4,9 @@ title: "PG-AIF: physics-grounded active inference for interpretable online isola
 authors:
   - family-names: Ji
     given-names: Mingyue
+  - family-names: Liang
+    given-names: Siqi
+    orcid: "https://orcid.org/0009-0009-4739-2199"
   - family-names: Zhao
     given-names: Dan
   - family-names: Lin
@@ -15,6 +18,9 @@ preferred-citation:
   authors:
     - family-names: Ji
       given-names: Mingyue
+    - family-names: Liang
+      given-names: Siqi
+      orcid: "https://orcid.org/0009-0009-4739-2199"
     - family-names: Zhao
       given-names: Dan
     - family-names: Lin

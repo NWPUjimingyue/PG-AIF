@@ -6,6 +6,7 @@ from sklearn.mixture import GaussianMixture
 import sim
 
 NS = 9
+SAT_RES = 1 / 30   # resolution of the saturation fraction: three limits, the torque limit counted over ten substeps
 BLK = [sim.BLOCKS[b] for b in "DSCA"]
 
 
@@ -31,10 +32,26 @@ def splits(meta, protocol):
     raise ValueError(protocol)
 
 
+def after_mask(meta, K=None):
+    """Frames from the end of the intervention onward in non-nominal episodes (the physical aftermath of the intervention)."""
+    N = len(meta["state"]); K = K or 300
+    out = np.zeros((N, K), bool)
+    for i in range(N):
+        if meta["state"][i] != 0:
+            out[i, meta["k_off"][i]:] = True
+    return out
+
+
 class Standardizer:
-    def __init__(self, X, Z, tr):
-        x = X[tr][Z[tr] == 0]
-        self.mu = x.mean(0); self.sd = np.maximum(x.std(0), 1e-6)
+    """Mean and standard deviation of the nominal training frames; aftermath frames are left out."""
+
+    def __init__(self, X, Z, tr, keep=None):
+        sel = (Z[tr] == 0) if keep is None else ((Z[tr] == 0) & keep[tr])
+        x = X[tr][sel]
+        floor = np.full(X.shape[-1], 1e-6)
+        if X.shape[-1] == 16:
+            floor[14] = SAT_RES      # the saturation fraction stays at zero in nominal flight; scale it by its resolution
+        self.mu = x.mean(0); self.sd = np.maximum(x.std(0), floor)
 
     def __call__(self, X):
         return (X - self.mu) / self.sd
@@ -48,11 +65,14 @@ class PGAIF:
         self.n_comp, self.cov, self.reg, self.seed, self.pseudo = n_comp, cov, reg, seed, pseudo
         self.blocks = blocks
 
-    def fit(self, Xs, Z, tr):
-        """Xs: standardized evidence (N,K,D); Z: frame labels; tr: training episode ids."""
+    def fit(self, Xs, Z, tr, keep=None):
+        """Xs: standardized evidence (N,K,D); Z: frame labels; tr: training episode ids; keep: frames usable for the
+        emissions (aftermath frames excluded). The transition counts use every frame label."""
         D = Xs.shape[-1]
         self.blocks = self.blocks or ([list(range(D))] if D != 16 else BLK)
-        x, z = Xs[tr].reshape(-1, D), Z[tr].reshape(-1)
+        x, z = Xs[tr].reshape(-1, D), Z[tr].reshape(-1).copy()
+        if keep is not None:
+            z[~keep[tr].reshape(-1)] = -1
         rng = np.random.default_rng(self.seed)
         self.w, self.mu, self.cv = [], [], []
         for c in range(NS):
@@ -100,6 +120,24 @@ class PGAIF:
                     q = np.einsum("...i,ij,...j->...", d, Pinv, d)
                     out[..., c, m, bi] = -0.5 * (q + ld + len(b) * np.log(2 * np.pi))
         return out
+
+    def chan_loglik(self, Xs):
+        """Per-channel log-densities of the diagonal instance: array (..., NS, n_comp, D)."""
+        assert self.cov == "diag"
+        mu = np.array(self.mu)                                              # NS, ncomp, D
+        var = np.empty_like(mu)
+        for c in range(NS):
+            for m in range(self.n_comp):
+                for bi, b in enumerate(self.blocks):
+                    var[c, m, b] = np.diag(self.cv[c][m][bi])
+        d = Xs[..., None, None, :] - mu
+        return -0.5 * (d * d / var + np.log(2 * np.pi * var))
+
+    def loglik_channels(self, cll, cmask):
+        """log psi_theta(c, e) with the channels outside cmask (D booleans, or (..., D)) marginalized."""
+        cm = np.asarray(cmask, float)
+        lw = np.log(np.array(self.w))
+        return logsumexp(lw + (cll * cm[..., None, None, :]).sum(-1), axis=-1)
 
     def loglik(self, Xs, mask=None, bll=None):
         """log psi_theta(c, e) with withdrawn blocks marginalized; mask: (n_blocks,) or (...,n_blocks) booleans of observed blocks."""
@@ -186,15 +224,13 @@ def confusion(y, p):
     return 100 * C / np.maximum(C.sum(1, keepdims=True), 1)
 
 
-MARGIN = 40  # frames (2 s) after the end of an intervention that are excluded from frame scoring and false-alarm counts
-
-
 def scored(Zt, meta, ids):
-    """Frames that enter the scoring: all frames except the recovery margin that follows the end of an intervention."""
+    """Frames that enter the scoring: nominal episodes, and the frames before the end of the intervention otherwise.
+    The aftermath of an intervention is left out, because a decaying bias keeps the vehicle physically abnormal there."""
     keep = np.ones(Zt.shape, bool)
     for n, i in enumerate(ids):
         if meta["state"][i] != 0:
-            b = meta["k_off"][i]; keep[n, b:b + MARGIN] = False
+            keep[n, meta["k_off"][i]:] = False
     return keep
 
 

@@ -69,27 +69,24 @@
 \node[gtitle] at (10.82,5.13) {PG-AIF assessor};
 \draw[abox,fill=fModel] (10.92,2.80) rectangle (14.42,4.80);
 \node[anchor=north west,inner sep=0pt] at (11.02,4.72) {\includegraphics[width=0.80cm]{icon_brain.pdf}};
-\node[anchor=north west,align=left,inner sep=0pt] at (12.02,4.69) {\textbf{Generative model}\\[1.5pt] Markov prior $A$ over $z_k$\\[1pt] block emission $\psi_\theta$};
-\node[anchor=north west,inner sep=0pt] at (11.04,3.50) {$\psi_\theta(c,\mathbf e)=\sum_n\pi_{cn}\prod_{b}\psi_{cnb}(\tilde{\mathbf e}^{b})$};
+\node[anchor=north west,align=left,inner sep=0pt] at (12.02,4.69) {\textbf{Generative model}\\[1.5pt] Markov prior $A$ over $z_k$\\[1pt] block-structured\\[-1pt] mixture emission $\psi_\theta$\\[1pt] temperature $T$};
 \draw[abox,fill=fModel] (10.92,0.20) rectangle (14.42,2.50);
 \node[anchor=north west,align=left,inner sep=0pt] at (11.04,2.40) {\textbf{Free-energy minimization}\\[2pt]
-  $m_k^{-}(z)=\sum_{z'}q_{k-1}(z')A_{z'z}$\\[2pt]
-  $m_k^{E}(z)=\psi_\theta(z,\mathbf e_k^{\mathcal O_k})^{1/T}$\\[2pt]
-  $q_k(z)\propto m_k^{-}(z)\,m_k^{E}(z)$\\[2pt]
-  $\mathcal F_k=-\log\sum_z m_k^{-}(z)\,m_k^{E}(z)$\\[2pt]
-  lost block: $\psi_{cnb}\equiv1$};
+  transition message $m_k^{-}$\\[2pt]
+  evidence message $m_k^{E}$\\[2pt]
+  belief $q_k$ and free energy $\mathcal F_k$\\[2pt]
+  lost sensor: its channels\\[-1pt] marginalized exactly};
 \draw[arr] (12.67,2.80) -- (12.67,2.50);
 \draw[arr] (10.30,2.80) -- (10.56,2.80) -- (10.56,1.40) -- node[lab,above,pos=0.45] {$\tilde{\mathbf e}_k$} (10.92,1.40);
 \draw[abox,fill=fOut] (14.67,0.20) rectangle (18.05,4.80);
 \node[anchor=north west,align=left,inner sep=0pt] at (14.79,4.67) {\textbf{Outputs at every frame}\\[2pt]
   isolated condition $\hat c_k$\\[1pt]
-  detection score $P_k^{\rm d}=1-q_k(0)$\\[1pt]
+  detection score $P_k^{\rm d}$\\[1pt]
   alarm when $P_k^{\rm d}\ge\gamma$\\[7pt]
   \textbf{Explanations}\\[2pt]
-  accuracy $\mathbb E_r[\log m_k^{E}(z)]$\\[1pt]
-  complexity $D_{\rm KL}(r\,\|\,m_k^{-})$\\[1pt]
+  accuracy and complexity\\[1pt]
   block evidence $\varepsilon_k^b(c)$\\[1pt]
-  minimum free energy $\mathcal F_k$\\[1pt]
+  mixture term $\varepsilon_k^\pi(c)$\\[1pt]
   class-conditional signatures};
 \draw[arr] (14.42,1.40) -- (14.67,1.40);
 \draw[arr] (14.42,3.75) -- (14.67,3.75);

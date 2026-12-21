@@ -1,4 +1,4 @@
-"""Numerical checks of Lemmas 1 and 2, Theorem 1, Corollary 1 and Theorem 2 on small fitted models."""
+"""Numerical checks of Lemmas 1 to 3, Theorem 1, Corollary 1 and Theorem 2 on small fitted models."""
 import itertools
 
 import numpy as np
@@ -65,11 +65,11 @@ def test_theorem1_bounded_accumulation(fitted):
     m.T = 3.0
     ll = m.loglik(Xs[:20]) + rng.normal(0, 5, (20, Xs.shape[1], NS))
     q, _, _ = m.filter(ll)
-    kb = extra.kappa_bar(m.A)
+    kp = extra.kappa_pair(m.A)
     xi = (ll[..., :, None] - ll[..., None, :]) / m.T
     lo = np.log(q[..., :, None]) - np.log(q[..., None, :])
-    gap = np.abs(lo - xi)[:, 1:]                       # from the second frame on, the prior is a transition message
-    assert np.all(gap <= kb + 1e-8)
+    gap = (lo - xi)[:, 1:]                             # from the second frame on, the prior is a transition message
+    assert np.all(gap <= kp + 1e-8) and np.all(gap >= -kp.T - 1e-8)
 
 
 def test_corollary1_prior_term_and_least_rate():
@@ -102,3 +102,54 @@ def test_theorem2_bound_and_monotonicity(fitted):
     for b in range(4):
         _, upb = extra.bc_bounds(m, [k for k in range(4) if k != b])
         assert np.all(upb >= up - 1e-12)
+
+
+def test_lemma1_channel_withdrawal(fitted):
+    m, Xs, _ = fitted
+    x = Xs[0, 15][None]
+    cll = m.chan_loglik(x)
+    for drop in ([0, 1, 4, 5, 6, 7, 8, 9, 10], [2, 8, 11, 13], [9]):
+        cm = np.ones(16, bool); cm[drop] = False
+        got = m.loglik_channels(cll, cm)[0]
+        for c in range(NS):
+            dens = []
+            for n in range(m.n_comp):
+                var = np.concatenate([np.diag(m.cv[c][n][b]) for b in range(4)])
+                dens.append(m.w[c][n] * multivariate_normal(m.mu[c][n][cm], np.diag(var[cm])).pdf(x[0, cm]))
+            assert np.isclose(got[c], np.log(np.sum(dens)), rtol=1e-9, atol=1e-9)
+
+
+def test_lemma3_exact_attribution(fitted):
+    import theory
+    m, Xs, _ = fitted
+    m.T = 2.5
+    bll = m.block_loglik(Xs[:5]); ll = m.loglik(None, bll=bll)
+    blocks, mix = theory.dominant_terms(m, bll)
+    for c in range(1, NS):
+        lhs = (ll[..., c] - ll[..., 0]) / m.T
+        rhs = ((blocks[..., c, :] - blocks[..., 0, :]).sum(-1) + mix[..., c] - mix[..., 0]) / m.T
+        assert np.allclose(lhs, rhs, atol=1e-10)
+
+
+def test_corollary1_lumped_recursion():
+    rng = np.random.default_rng(5)
+    phi0, phia = 0.996, 0.99
+    A = np.zeros((NS, NS))
+    A[0, 0] = phi0; A[0, 1:] = (1 - phi0) / (NS - 1)
+    for c in range(1, NS):
+        A[c, 0] = 1 - phia; r = rng.dirichlet(np.ones(NS - 1)) * phia; A[c, 1:] = r
+    m = model.PGAIF(); m.A = A; m.p0 = np.r_[1.0, np.full(NS - 1, 1e-12)]; m.T = 1.0
+    ll = rng.normal(0, 2, (3, 60, NS))
+    q, _, mm = m.filter(ll)
+    j = mm + ll
+    ld = logsumexp(j[..., 1:], axis=-1) - j[..., 0]
+    w = mm[..., 1:] - logsumexp(mm[..., 1:], axis=-1, keepdims=True)
+    xid = logsumexp(w + ll[..., 1:], axis=-1) - ll[..., 0]
+    assert np.allclose(ld[:, 1:], extra.gamma_lumped(ld[:, :-1], phia, phi0) + xid[:, 1:], atol=1e-9)
+    lp = extra.lumped(A)
+    l = np.linspace(-12, 12, 4801); G = extra.gamma_lumped(l, phia, phi0)
+    assert np.all(np.diff(G) > 0) and G.min() > -lp["kappa_0"] and G.max() < lp["kappa_a"]
+    assert np.max(np.diff(G) / np.diff(l)) <= lp["rho"] + 1e-6 and lp["rho"] < 1
+    gam = 0.9; xm = extra.xi_min_lumped(gam, phia, phi0); lg = np.log(gam / (1 - gam))
+    on = (ld[:, 1:] >= lg) & (ld[:, :-1] < lg)
+    assert np.all(xid[:, 1:][on] > xm)

@@ -27,6 +27,25 @@ def resample(wins, L=L_WIN):
     return out
 
 
+class ResidualSignature:
+    """Structured residual evaluation: every standardized channel is compared with the 0.5th and 99.5th percentiles of the
+    nominal training frames, the event signature is the fraction of frames above and below these limits per channel, and
+    an event is isolated by the nearest class signature in the L1 distance."""
+
+    def fit(self, wins, y, xnom):
+        self.hi = np.percentile(xnom, 99.5, axis=0); self.lo = np.percentile(xnom, 0.5, axis=0)
+        S = self._sig(wins)
+        self.cent = np.array([S[y == c].mean(0) for c in range(int(y.max()) + 1)])
+        return self
+
+    def _sig(self, wins):
+        return np.array([np.r_[(w > self.hi).mean(0), (w < self.lo).mean(0)] for w in wins])
+
+    def predict(self, wins):
+        S = self._sig(wins)
+        return np.abs(S[:, None, :] - self.cent[None]).sum(-1).argmin(1)
+
+
 def make_models(seed=0):
     return {
         "Logistic reg.": make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000)),

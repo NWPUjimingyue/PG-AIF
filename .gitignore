@@ -8,3 +8,4 @@ figures/tikz/fig_framework.pdf
 figures/tikz/fig_factor_graph.pdf
 .pytest_cache/
 figures/pdf/
+data/*.log

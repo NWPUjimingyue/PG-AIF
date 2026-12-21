@@ -32,20 +32,21 @@ keep = model.scored(Z[te], meta, te)
 pos = Z[te] > 0
 edges = al & ~np.concatenate([np.zeros((al.shape[0], 1), bool), al[:, :-1]], 1)
 fa = edges & ~pos & keep
-after = np.zeros_like(fa)
-for n, i in enumerate(te):
-    if meta["state"][i] != 0:
-        after[n, meta["k_off"][i] + 40:] = True
+nomep = np.array([meta["state"][i] == 0 for i in te])[:, None] & np.ones_like(fa)
 st = q[..., 1:].argmax(-1)[fa] + 1
-print(f"Section 5.4, false-alarm onsets under the IID split: {int(fa.sum())}, after the end of an event and beyond the"
-      f" recovery margin: {int((fa & after).sum())}, isolated as:", {S[c]: int(n) for c, n in zip(*np.unique(st, return_counts=True))})
+print(f"Section 5.4, false-alarm onsets under the IID split: {int(fa.sum())}, in nominal episodes {int((fa & nomep).sum())},"
+      f" before the onset of an abnormal episode {int((fa & ~nomep).sum())}; scored nominal hours {np.sum(~pos & keep) * sim.DT / 3600:.2f};"
+      " isolated as:", {S[c]: int(n) for c, n in zip(*np.unique(st, return_counts=True))})
+mis = np.array([meta["mission"][i] for i in te])[:, None] * np.ones_like(fa, dtype=int)
+print("  by mission:", {sim.MISSIONS[k]: int(n) for k, n in zip(*np.unique(mis[fa], return_counts=True))})
 
 tr, va, te_ = model.splits(meta, "iid")
-Xs = model.Standardizer(X, Z, tr)(X)
-m = model.PGAIF(seed=0).fit(Xs, Z, tr)
+Xs = model.Standardizer(X, Z, tr, meta["keep"])(X)
+m = model.PGAIF(seed=0).fit(Xs, Z, tr, meta["keep"])
 m.T = model.tau_int(m.loglik(Xs[tr]), meta, tr)
 logA = np.log(m.A); lw = np.log(np.array(m.w)); prev = np.log(m.p0)
 xs = Xs[te_[:20]].reshape(-1, 16)[:5000]
+cpu = open("/proc/cpuinfo").read().split("model name")[1].split(":")[1].split("\n")[0].strip() if os.path.exists("/proc/cpuinfo") else platform.processor()
 times = np.empty(len(xs))
 for k, xk in enumerate(xs):          # one stream, frames processed one at a time, evidence to belief
     t1 = time.perf_counter()
@@ -55,7 +56,7 @@ for k, xk in enumerate(xs):          # one stream, frames processed one at a tim
     j = lp + llk
     prev = j - logsumexp(j)
     times[k] = time.perf_counter() - t1
-print(f"Section 5.7, one frame of Algorithm 1 on {platform.processor() or platform.machine()}: median"
+print(f"Section 5.7, one frame of Algorithm 1 on {cpu}, Python {platform.python_version()}, NumPy {np.__version__}: median"
       f" {1e3 * np.median(times):.3f} ms, 95th percentile {1e3 * np.percentile(times, 95):.2f} ms over {len(xs)} frames"
       " (machine dependent)")
 
